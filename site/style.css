@@ -1,0 +1,65 @@
+@font-face{font-family:Bowlby;src:url(fonts/bowlby-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+/* Mint, ink and pink come from the graffiti logo. Coral comes from Danceoff. */
+:root{color-scheme:dark;--ink:#14202b;--mint:#7fe3c4;--pink:#ff5fa2;--coral:#ff4a2f;--paper:#fff6e6;--gut:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 18px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,p{margin:0}
+h2{font:400 clamp(32px,5vw,60px)/1.05 Bowlby,Impact,sans-serif;text-wrap:balance}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+.skip{position:absolute;left:-999px;z-index:5;background:var(--paper);color:var(--ink);padding:12px 18px}
+.skip:focus{left:12px;top:12px}
+.fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.text{display:grid;gap:16px;justify-items:start;max-width:480px}
+.small{font-size:15px}
+
+.btn{display:inline-block;background:var(--mint);color:var(--ink);font-weight:600;font-size:19px;text-decoration:none;padding:13px 24px;border-radius:6px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.btn.alt{background:var(--paper)}
+.soon{font-weight:600;font-size:19px;border:2px solid currentColor;border-radius:6px;padding:9px 18px}
+
+.hero{position:relative;isolation:isolate;min-height:min(100svh,940px);display:flex;flex-direction:column;padding:18px var(--gut) 44px}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#14202b99,#14202b00 22%,#14202b00 38%,#14202bf2 92%)}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 8px}
+nav a{padding:10px 12px;font-weight:600;text-decoration:none}
+nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.intro{margin-top:auto;display:grid;gap:18px;justify-items:start}
+.intro h1 img{width:min(560px,86vw,68svh)}
+.intro p{font-size:clamp(19px,2vw,23px);max-width:30em}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+
+section{position:relative;isolation:isolate;padding:clamp(56px,8vw,120px) var(--gut);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,80px);align-items:center}
+#tower{min-height:min(86svh,820px);align-items:end;background:#170f26}
+#tower::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(75deg,#170f26f2 12%,#170f2600 62%)}
+#danceoff{background:var(--coral);color:#1a1020;grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+#danceoff .btn{background:#1a1020;color:#fff1d6}
+#danceoff :focus-visible{outline-color:#1a1020}
+.shot img{border:5px solid #1a1020;border-radius:4px;box-shadow:12px 12px 0 #1a1020;transform:rotate(1.2deg)}
+#walls{background:var(--mint);color:var(--ink);overflow:hidden}
+.places{justify-self:center;font:400 clamp(44px,6.6vw,118px)/1 Bowlby,Impact,sans-serif;color:#0f9a86;transform:rotate(-5deg)}
+.places span{display:block;white-space:nowrap}
+.places span:nth-child(2){color:#e8327f}
+#arcade{background:#22141a;padding-block:0}
+.cab{width:calc(100% + var(--gut));max-width:none;margin-left:calc(var(--gut)*-1);height:100%;min-height:400px;max-height:560px;object-fit:cover;object-position:30% 50%;image-rendering:pixelated}
+#arcade .text{padding-block:56px}
+#arcade .soon{color:#ffb13d}
+
+footer{padding:clamp(48px,6vw,88px) var(--gut);display:grid;gap:14px;border-top:1px solid #ffffff1f}
+.big{font:400 clamp(24px,3vw,38px)/1.15 Bowlby,Impact,sans-serif;max-width:20em;text-wrap:balance}
+footer a{color:var(--mint);font-weight:600}
+footer .small{margin-top:20px;opacity:.75}
+
+@media(max-width:760px){
+  section,#danceoff{grid-template-columns:minmax(0,1fr)}
+  #tower{min-height:640px}
+  #tower::after{background:linear-gradient(#170f2600 25%,#170f26f5 68%)}
+  nav{justify-content:space-between}nav a{padding:10px 4px}
+  #arcade{padding-top:0}#arcade .text{padding-top:0}
+  .cab{min-height:0;max-height:340px;margin-inline:calc(var(--gut)*-1);width:calc(100% + var(--gut)*2);max-width:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
