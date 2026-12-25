@@ -8,6 +8,7 @@ Plain HTML and CSS in `site/`. No build step and nothing to install.
 - **Change an app's address:** edit its links in `site/index.html` (Tower and Danceoff each appear more than once)
 - **Open a "Coming soon" app:** swap its `<p class="soon">` for `<a class="btn" href="…">`
 - **Deploy:** `npx wrangler deploy`. The Cloudflare account is pinned in `wrangler.jsonc`
+- **Other addresses:** `redirect/` sends biglegsbalcony.com and both www addresses to biglegsbalcony.art. Deploy it with `npx wrangler deploy -c redirect/wrangler.jsonc`
 
 | App | Repository | Address now | Planned address |
 |---|---|---|---|

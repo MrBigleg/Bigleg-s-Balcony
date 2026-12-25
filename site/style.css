@@ -49,10 +49,9 @@ section{position:relative;isolation:isolate;padding:clamp(56px,8vw,120px) var(--
 #arcade .text{padding-block:56px}
 #arcade .soon{color:#ffb13d}
 
-footer{padding:clamp(48px,6vw,88px) var(--gut);display:grid;gap:14px;border-top:1px solid #ffffff1f}
+footer{padding:36px var(--gut);display:grid;gap:14px;border-top:1px solid #ffffff1f}
 .big{font:400 clamp(24px,3vw,38px)/1.15 Bowlby,Impact,sans-serif;max-width:20em;text-wrap:balance}
-footer a{color:var(--mint);font-weight:600}
-footer .small{margin-top:20px;opacity:.75}
+footer .small{opacity:.75}
 
 @media(max-width:760px){
   section,#danceoff{grid-template-columns:minmax(0,1fr)}

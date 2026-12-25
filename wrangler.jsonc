@@ -6,7 +6,7 @@
   "compatibility_date": "2026-12-01",
   // Plain files, no build step and no Worker script
   "assets": { "directory": "./site", "not_found_handling": "404-page" },
-  "workers_dev": true
-  // To go live, add this. Cloudflare makes the DNS record and certificate:
-  // "routes": [{ "pattern": "biglegsbalcony.art", "custom_domain": true }]
+  "workers_dev": true,
+  // Cloudflare makes the DNS record and certificate
+  "routes": [{ "pattern": "biglegsbalcony.art", "custom_domain": true }]
 }
