@@ -18,8 +18,8 @@
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<header id="hud"><h1>Bigleg’s Balcony</h1><p>Click the computer for all the sites, or poke around the room.</p></header>
-<div id="bar"><button id="osBack">Back to the room</button><button id="sound" aria-pressed="false">Sound off</button><button id="menuBtn" aria-expanded="false" aria-controls="menu">All the sites</button></div>
+<header id="hud"><h1>Bigleg’s Balcony</h1><p>Try the computer, or look through the records by the window.</p></header>
+<div id="bar"><button id="osBack">Back to the room</button><button id="sound" aria-pressed="false">Sound off</button><button id="artBtn" hidden>Artwork</button><button id="menuBtn" aria-expanded="false" aria-controls="menu">All the sites</button></div>
 
 <!--
   THE LIST OF SITES. This is the only place to add, change or remove one.
@@ -95,7 +95,23 @@
 
 <div id="caption" aria-live="polite"><p></p><div></div></div>
 <div id="tip" aria-hidden="true"></div>
-<div id="osWrap"></div>
+<div id="osWrap">
+  <div id="pocket">
+    <div class="system"><strong>TANSY 2.1</strong> <span>Bigleg’s Balcony</span> Oct 1990</div>
+    <div id="programs" role="group" aria-label="Programs"></div>
+    <div id="directory">
+      <div class="title">All the sites</div>
+      <div id="entries"></div>
+      <div class="pages"><button id="prev">‹ Prev</button><span id="pageNo" aria-live="polite"></span><button id="next">Next ›</button></div>
+    </div>
+  </div>
+  <div id="display"></div>
+</div>
+<dialog id="sleeves" aria-labelledby="sleeveTitle">
+  <form method="dialog"><span id="sleeveTitle"></span><button>Close</button></form>
+  <div id="cover"></div>
+  <div class="pages"><button id="earlier">‹ Prev</button><span id="count" aria-live="polite"></span><button id="later">Next ›</button></div>
+</dialog>
 <div id="loading">A bedroom, late at night&hellip;</div>
 <noscript><style>#gl,#bar,#loading{display:none!important}body{overflow:auto!important}#menu{display:block!important;position:static!important;margin:110px auto!important}</style></noscript>
 <script type="module" src="src/main.js"></script>

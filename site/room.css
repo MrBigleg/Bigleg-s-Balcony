@@ -45,7 +45,8 @@ button:hover,.go:hover{background:rgba(75,55,28,.9)}
 #osWrap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000;z-index:4;padding-top:64px}
 #osWrap.on{display:flex;animation:osin .22s ease-out}
 @keyframes osin{from{opacity:0}}
-#os{display:block;cursor:none;touch-action:none;image-rendering:pixelated}
+#display{overflow:hidden;flex:none}
+#os{display:block;position:relative;cursor:none;touch-action:none;image-rendering:pixelated}
 #osBack{display:none}
 .using #osBack{display:block}
 .using #menuBtn{display:none}
@@ -67,4 +68,52 @@ button:hover,.go:hover{background:rgba(75,55,28,.9)}
   #caption div>*{flex:none}
   #caption button:last-child{order:-1}
   #caption .soon{order:1}
+}
+
+#artBtn[hidden],.using #artBtn,.plain #artBtn,#pocket{display:none}
+@media(max-width:480px){
+  #bar button{padding-inline:10px;font-size:15px}
+  #hud p{max-width:32ch}
+}
+.pages,#sleeves form{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sleeves{width:min(680px,96vw,calc(100dvh - 122px));max-height:98dvh;max-width:100%;padding:0 12px;background:#191610;color:var(--cream);border:1px solid var(--line)}
+#sleeves::backdrop{background:#050302e6}
+#sleeves form,#sleeves .pages{min-height:56px}
+#sleeves button{padding:6px 12px}
+#cover canvas{width:100%;display:block}
+#count{color:var(--dim);font-size:15px}
+@media(max-height:430px){#sleeves{width:min(94vw,calc(100dvh + 240px));padding:0 8px}#sleeves[open]{display:flex;align-items:center;justify-content:center;gap:10px}#cover canvas{width:min(92dvh,50vw)}#sleeves .pages,#sleeves form{flex-direction:column;width:20%;text-align:center}}
+
+/* Upright Tansy desktop. The original 4:3 canvas stays intact for the programs. */
+@media(max-width:639px) and (orientation:portrait){
+  #osWrap{flex-direction:column;padding-top:68px;background:#1d2b6b radial-gradient(#55555e .8px,transparent 1px) 0 0/4px 4px}
+  .using #bar{right:0;left:0;top:0;padding:10px 14px;background:#0b0b12}
+  #pocket{display:flex;flex-direction:column;width:100%;flex:none;color:#0b0b12;font:14px/1.2 "Courier New",monospace}
+  .browsing #pocket{height:100%;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  #osWrap.browsing #display,#osWrap:not(.browsing) #directory{display:none}
+  .system{display:flex;justify-content:space-between;align-items:center;background:#f5f5ea;border-bottom:2px solid #0b0b12;padding:6px 8px;font-size:clamp(11px,3.45vw,15px)}
+  .system strong{color:#b0302c}
+  #programs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 6px;align-self:stretch}
+  #pocket button{font:bold 14px/1.1 "Courier New",monospace;color:#0b0b12;border-radius:0}
+  #programs button{background:transparent;border:0;display:grid;justify-items:center;gap:3px;color:#fff;padding:3px}
+  #programs canvas{image-rendering:pixelated;width:34px;height:auto}
+  #programs [aria-pressed=true]{color:#f5d84a}
+  #directory{display:flex;min-height:0;flex:1;flex-direction:column;margin:0 10px;border:2px solid #0b0b12;background:#b8b8b0;box-shadow:4px 4px #0b0b12}
+  #directory .title{background:#1d2b6b;color:#fff;padding:5px 9px;font-weight:bold;border-bottom:2px solid #0b0b12}
+  #entries{flex:1;min-height:0;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
+  #entries>*{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;flex:1 0 auto;max-height:100px;min-height:58px;padding:4px 5px;background:#f5f5ea;color:#393941;text-decoration:none;border:2px solid #0b0b12;box-shadow:2px 2px #0b0b12;font:14px/1.12 "Archivo Narrow",sans-serif}
+  #entries strong{display:block;font:bold 16px/1.1 "Courier New",monospace;color:#1d2b6b;margin-bottom:3px}
+  #entries div strong{color:#55555e}
+  #entries .selected,#entries a:focus-visible,#entries a:active{background:#f5d84a}
+  #entries span:first-child{width:clamp(32px,12vw,60px);aspect-ratio:1;background:center/cover}
+  #entries small{font:bold 12px monospace}
+  #entries a small,#directory button{background:#f5f5ea;border:1px solid #0b0b12;box-shadow:2px 2px #0b0b12;padding:3px 5px}
+  #directory .pages{padding:6px 10px 9px}
+  #directory button{min-width:82px}
+  #pocket :focus-visible{outline-color:#f07840;outline-offset:1px}
+}
+@media(max-height:500px) and (min-aspect-ratio:2/1){
+  #osWrap{padding-top:0}
+  .using #bar{pointer-events:none;inset:10px 6px auto}
+  .using #bar button{pointer-events:auto;max-width:calc((100vw - 134dvh)/2 - 12px);padding:6px;font-size:14px}
 }

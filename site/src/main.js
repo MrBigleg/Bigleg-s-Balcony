@@ -4,6 +4,8 @@ import { A } from './audio.js';
 import { createOS, W as OSW, H as OSH } from './os.js';
 import { drawDecals, PINS } from './decals.js';
 import { makePrinter } from './printer.js';
+import { makePocket } from './pocket.js';
+import { addDecks } from './decks.js';
 import { SITES, sitesIn, go, loadPosters } from './sites.js';
 
 const Q = new URLSearchParams(location.search);
@@ -156,7 +158,7 @@ const U = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uGlow: { 
   tScreen: { value: null }, uOn: { value: 0 }, uWob: { value: 0 }, uBright: { value: 1.15 } };
 const mats = {};
 const state = { mode: 'room', view: 'wide', power: 0, powerT: -1, t: 0 };
-let meta, os, printer, post, dust, cord, halo, screenHalo, feedLen = 0.77;
+let meta, os, syncPocket, printer, post, dust, cord, halo, screenHalo, feedLen = 0.77;
 
 function roomMat(m, lm) {
   const ud = m.userData || {}, k = ud.k || 'flat';
@@ -182,16 +184,32 @@ function osPose() {
   const d = s.h / (2 * f * Math.tan(fov * Math.PI / 360));
   return { pos: new V3(c.x, c.y, c.z + d), tgt: c.clone(), fov };
 }
-const ROT = () => PHONE() && innerHeight > innerWidth * 1.2;
-function osScale() { const s = ROT() ? Math.min(innerWidth / OSH, (innerHeight - 64) / OSW) : Math.min(innerWidth / OSW, (innerHeight - 68) / OSH); return s >= 1 ? Math.floor(s) : s; }
+const portrait = matchMedia('(max-width: 639px) and (orientation: portrait)');
+const landscape = matchMedia('(max-height: 500px) and (min-aspect-ratio: 2/1)');
+function osScale() {
+  const available = innerHeight - (portrait.matches ? 228 : landscape.matches ? 0 : 68);
+  const s = Math.min(innerWidth / OSW, Math.max(1, available) / OSH);
+  return s >= 1 ? Math.floor(s) : s;
+}
 function fly(to, dur = 1.6, cb = null) { cam.from = { pos: cam.pos.clone(), tgt: cam.tgt.clone(), fov: cam.fov }; cam.to = to; cam.k = 0; cam.dur = dur; cam.cb = cb; }
 const home = () => PHONE() ? 'phone' : 'wide';
 // On a narrow screen, open the lens so an object still fits across it
-const fitted = v => { const a = innerWidth / innerHeight; return a >= 0.95 || v === views.phone ? v : { ...v, fov: Math.min(82, 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) * 0.95 / a) * 180 / Math.PI) }; };
+function fitted(v) {
+  const a = innerWidth / innerHeight;
+  if (v === views.decks && a < 1.24) {
+    // Keep the full mixer and both decks in shot without an extreme wide-angle lens.
+    const distance = Math.max(1.28, .86 / a);
+    const tgt = new V3(-1.21, .85, -.70);
+    const pos = tgt.clone().addScaledVector(new V3(.81, .586, 0), distance);
+    return { pos, tgt, fov: 77 };
+  }
+  return a >= 0.95 || v === views.phone ? v : { ...v, fov: Math.min(82, 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) * 0.95 / a) * 180 / Math.PI) };
+}
 function goView(name, dur = 1.7) { if (name === 'wide' || !views[name]) name = home(); state.view = name; state.mode = name === home() ? 'room' : 'close'; cam.dolly = 0; fly(fitted(views[name]), CALM ? 0.01 : dur); $('hud').classList.toggle('dim', state.mode === 'close'); showCaption(state.mode === 'close' ? name : null); }
 const CAPTIONS = {
   printer: 'Nine pins and a lot of noise. It will print you a list of everything.',
-  board: 'Everything that is open, pinned up. Everything that is not, pinned up anyway.',
+  board: 'Six pins. The rest are on the computer.',
+  decks: 'Two 1210s and a stack of illustrated sleeves.',
   shelf: 'The radio is usually DJ Junk. The rest is reading and watching.',
   disks: 'Programs, mostly. Every label is in the same felt-tip.',
   post: 'Photos of walls, and some work for local shops.',
@@ -201,10 +219,14 @@ const CAPTIONS = {
 const PRINTS = { sprite: 'Your sprite, nine pins at a time.', listing: 'Your listing, line by line.', label: 'A label for tomorrow\u2019s post.', sites: 'The whole list, on paper.' };
 function showCaption(name) {
   const el = $('caption'), j = printer && printer.job, t = name === 'printer' && j ? PRINTS[j.kind] || CAPTIONS.printer : CAPTIONS[name];
-  el.classList.toggle('on', !!t); if (!t) return;
+  el.classList.toggle('on', !!t);
+  el.inert = !t;
+  if (!t) return;
   el.firstElementChild.textContent = t; const box = el.lastElementChild; box.replaceChildren();
   for (const s of sitesIn(name)) { const b = document.createElement(s.url ? 'a' : 'span'); b.className = s.url ? 'go' : 'soon'; b.textContent = s.url ? s.name : s.name + ', coming soon'; if (s.url) b.href = s.url; box.append(b); }
   const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.addEventListener('click', fn); box.append(b); };
+  if (name === 'decks') add('Browse sleeves', () => $('sleeves').showModal());
+  if (name === 'desk') add('Use the computer', enterOS);
   if (name === 'printer' && !(printer && printer.busy)) add('Print the list', () => { wake(); os.print('sites'); showCaption('printer'); });
   add('Back to the room', () => goView('wide'));
 }
@@ -219,7 +241,12 @@ async function boot() {
   meta = await (await fetch('baked/scene.json')).json();
   feedLen = meta.anch.printer.feed_len;
   for (const [k, v] of Object.entries(meta.views)) views[k] = { pos: B(v.pos), tgt: B(v.tgt), fov: v.fov };
+  views.wide.pos.set(.26, 1.46, 1.55);
+  views.wide.tgt.x = -.11;
+  views.wide.fov = 48;
   views.phone = { pos: B([0.15, -1.2, 1.45]), tgt: B([-0.05, 1.4, 1.02]), fov: 58 };
+  views.decks = { pos: B([-0.20, 0.58, 1.60]), tgt: B([-1.21, 0.69, 0.87]), fov: 51 };
+  meta.hot.push(...[0.36, 0.7, 1.04].map(y => ({ name: 'decks', view: 'decks', pos: [-1.21, y, 0.84], r: 0.25 })));
   const r = meta.room; U.uBMin.value.set(r[0], r[2], -r[4]); U.uBMax.value.set(r[3], r[5], -r[1]); U.uProbe.value.copy(B(meta.probe));
   U.uFlatZ.value = -(meta.anch.screen.c[1]) ;
   os = createOS({ go, print: (job) => { printer.start(job); if (state.mode === 'os' && !Q.has('stay')) setTimeout(() => exitOS('printer'), 700); } });
@@ -244,6 +271,9 @@ async function boot() {
     scene.add(root);
   });
   buildLive();
+  const sleeveAt = addDecks(scene);
+  $('artBtn').hidden = false;
+  $('artBtn').onclick = () => { closeMenu(); $('artBtn').blur(); goView('decks'); };
   post = makePost();
   const v = Q.get('view');
   const start = v && views[v] && v !== 'wide' ? v : home(), sv = fitted(views[start]);
@@ -255,8 +285,9 @@ async function boot() {
   else if (wantOS || Q.has('app')) { state.powerT = 0; os.power(); os.skipBoot(); os.update(0.02, 0); if (Q.has('app')) os.openOnly(Q.get('app')); }
   if (wantOS) { const p = osPose(); cam.pos.copy(p.pos); cam.tgt.copy(p.tgt); cam.fov = p.fov; state.mode = 'os'; $('osWrap').classList.add('on'); document.body.classList.add('using'); $('hud').classList.add('dim'); state.power = 1; }
   if (Q.has('print') && FROZEN == null) setTimeout(() => os.print(Q.get('print')), 2500);
-  $('osWrap').appendChild(os.canvas); os.canvas.id = 'os';
-  resize(); bindInput();
+  $('display').appendChild(os.canvas); os.canvas.id = 'os';
+  syncPocket = makePocket(os, layoutOS);
+  resize(); bindInput(sleeveAt);
   $('loading').classList.add('off');
   requestAnimationFrame(frame);
   window.__ready = true;
@@ -313,10 +344,36 @@ function resize() {
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h;
   const pw = Math.round(w * dpr), ph = Math.round(h * dpr); post.rt.setSize(pw, ph); post.m.uniforms.uRes.value.set(pw, ph); if (dust) dust.material.uniforms.uPx.value = ph / 500;
   if (state.mode === 'os') { const p = osPose(); cam.pos.copy(p.pos); cam.tgt.copy(p.tgt); cam.fov = p.fov; }
-  else if (state.mode !== 'flyin' && cam.k >= 1) { if (state.view === 'wide' || state.view === 'phone') state.view = home(); const p = fitted(views[state.view]); cam.pos.copy(p.pos); cam.tgt.copy(p.tgt); cam.fov = p.fov; }
+  else if (state.mode === 'flyin') cam.to = osPose();
+  else {
+    if (state.view === 'wide' || state.view === 'phone') state.view = home();
+    const p = fitted(views[state.view]);
+    if (cam.k < 1) cam.to = p;
+    else { cam.pos.copy(p.pos); cam.tgt.copy(p.tgt); cam.fov = p.fov; }
+  }
   layoutOS();
 }
-function layoutOS() { const s = osScale(), c = os.canvas; c.style.width = OSW * s + 'px'; c.style.height = OSH * s + 'px'; c.style.imageRendering = s >= 1 ? 'pixelated' : 'auto'; c.style.transform = ROT() ? 'rotate(90deg)' : ''; $('osWrap').classList.toggle('phone', PHONE()); $('osWrap').classList.toggle('rot', ROT()); }
+function layoutOS() {
+  // Crop the desktop to the active program on phones. The original canvas
+  // still handles input, so its bounding rect gives the correct coordinates.
+  const c = os.canvas, display = $('display'), w = os.wins.at(-1);
+  const crop = portrait.matches && w && w.id !== 'sites';
+  let s = osScale();
+  if (crop) {
+    w.x = Math.max(0, Math.min(OSW - w.w, w.x));
+    w.y = Math.max(0, Math.min(OSH - w.h, w.y));
+    const available = innerHeight - $('pocket').offsetHeight - 82;
+    s = Math.min((innerWidth - 16) / w.w, Math.max(1, available) / w.h);
+  }
+  display.hidden = portrait.matches && !w;
+  display.style.width = (crop ? w.w : OSW) * s + 'px';
+  display.style.height = (crop ? w.h : OSH) * s + 'px';
+  c.style.left = (crop ? -w.x * s : 0) + 'px';
+  c.style.top = (crop ? -w.y * s : 0) + 'px';
+  c.style.width = OSW * s + 'px';
+  c.style.height = OSH * s + 'px';
+  c.style.imageRendering = s >= 1 ? 'pixelated' : 'auto';
+}
 
 // ---------------------------------------------------------------- input
 let hover = null; const ptr = { x: 0, y: 0 };
@@ -335,28 +392,47 @@ function posterAt(x, y) {
     const i = PINS.findIndex(n => { const [a, b, w, k] = meta.decals[n].rect; return u >= a && v >= b && u <= a + w && v <= b + k; }); if (i >= 0 && SITES[i]) return SITES[i]; }
   return null;
 }
-function bindInput() {
-  const TIPS = { screen: 'All the sites', printer: 'The printer', board: 'The corkboard', shelf: 'The radio', disks: 'The disks', post: 'The post', window: 'Out of the window' };
+function bindInput(sleeveAt) {
+  function coverAt(e) {
+    if (state.mode !== 'close' || state.view !== 'decks') return null;
+    ray.setFromCamera(rayAt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+    return sleeveAt(ray);
+  }
+  const TIPS = { screen: 'All the sites', decks: 'The 1210s · Artwork', printer: 'The printer', board: 'The corkboard', shelf: 'The radio', disks: 'The disks', post: 'The post', window: 'Out of the window' };
   addEventListener('resize', resize);
   addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; cam.px = (e.clientX / innerWidth - 0.5) * 2; cam.py = (e.clientY / innerHeight - 0.5) * 2;
+    if (coverAt(e)) { gl.style.cursor = 'pointer'; $('tip').classList.remove('on'); return; }
     if (state.mode === 'room' || state.mode === 'close') { hover = hotAt(e.clientX, e.clientY); if (hover && hover.view === state.view) hover = null; const pin = posterAt(e.clientX, e.clientY); gl.style.cursor = hover || pin && pin.url ? 'pointer' : 'default'; const tip = $('tip'); if ((hover || pin) && e.pointerType !== 'touch') { const one = hover ? sitesIn(hover.name) : []; tip.textContent = pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : ''); tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); } });
   gl.addEventListener('pointerdown', e => { if (state.mode === 'flyin') return; const hs = hotAt(e.clientX, e.clientY); $('tip').classList.remove('on'); closeMenu();
+    const openCover = coverAt(e); if (openCover) { openCover(); return; }
+    if (hs?.view === 'decks' && state.view === 'decks') { $('sleeves').showModal(); return; }
     const pin = posterAt(e.clientX, e.clientY); if (pin) { go(pin); return; }
     if (hs && hs.name === 'screen') { enterOS(); return; }
     if (hs && hs.view !== state.view) goView(hs.view); else if (state.mode === 'close') goView('wide'); });
   gl.addEventListener('wheel', e => { e.preventDefault(); if (state.mode !== 'os') cam.dolly = Math.max(-0.25, Math.min(0.55, cam.dolly - e.deltaY * 0.0012)); }, { passive: false });
-  const oc = os.canvas, map = e => { const r = oc.getBoundingClientRect(); if (ROT()) return [(e.clientY - r.top) / r.height * OSW, (r.right - e.clientX) / r.width * OSH]; return [(e.clientX - r.left) / r.width * OSW, (e.clientY - r.top) / r.height * OSH]; };
-  oc.addEventListener('pointerdown', e => { e.preventDefault(); oc.setPointerCapture(e.pointerId); os.pointer('move', ...map(e)); os.pointer('down', ...map(e)); });
+  const oc = os.canvas, map = e => { const r = oc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * OSW, (e.clientY - r.top) / r.height * OSH]; };
+  oc.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const [x, y] = map(e), w = os.wins.at(-1);
+    // A cropped window has nowhere to drag its title bar. Keep Close working.
+    if (portrait.matches && w && y < w.y + 14 && x >= w.x + 14) return;
+    oc.setPointerCapture(e.pointerId);
+    os.pointer('move', x, y);
+    os.pointer('down', x, y);
+  });
   oc.addEventListener('pointermove', e => os.pointer('move', ...map(e)));
   oc.addEventListener('pointerup', e => os.pointer('up', ...map(e)));
+  oc.addEventListener('pointercancel', e => os.pointer('up', ...map(e)));
   oc.addEventListener('contextmenu', e => e.preventDefault());
   $('osBack').addEventListener('click', () => { $('osBack').blur(); exitOS(); });
   addEventListener('keydown', e => {
+    if ($('sleeves').open) return;
     if (e.key === 'Escape') { if (closeMenu()) return; if (state.mode === 'os') exitOS(os.printing ? 'printer' : 'wide'); else if (state.mode === 'close') goView('wide'); return; }
-    if (e.target.closest && e.target.closest('a, button')) return;
+    if ($('menu').classList.contains('on')) return;
+    if (e.target.closest?.('a, button') && !/^[1-9]$/.test(e.key)) return;
     if (state.mode === 'os') { if (os.key(e, true) || e.key === ' ' || e.key.startsWith('Arrow') || e.key === 'Backspace' || e.key === 'F5' || e.key === "'" || e.key === '/') e.preventDefault(); return; }
     if (e.key === 'Enter') enterOS();
-    const vk = { 1: 'wide', 2: 'desk', 3: 'printer', 4: 'board', 5: 'shelf', 6: 'disks', 7: 'post', 8: 'window' }[e.key]; if (vk) goView(vk);
+    const vk = { 1: 'wide', 2: 'desk', 3: 'printer', 4: 'board', 5: 'shelf', 6: 'disks', 7: 'post', 8: 'window', 9: 'decks' }[e.key]; if (vk) goView(vk);
   });
   addEventListener('keyup', e => { if (state.mode === 'os') os.key(e, false); });
   $('sound').addEventListener('click', () => { if (A.on) A.disable(); else { A.enable(); if (state.power > 0) A.hum(); A.tone(660, 0, 0.08, 'triangle', 0.08); } $('sound').textContent = A.on ? 'Sound on' : 'Sound off'; $('sound').setAttribute('aria-pressed', !!A.on); $('sound').blur(); });
@@ -380,6 +456,7 @@ function frame(now) {
   if (state.powerT >= 0) state.power = Math.min(1, (t - state.powerT) / 1.7); if (state.mode === 'os') state.power = 1;
   U.uOn.value = state.power; U.uWob.value = state.power < 1 ? Math.max(0, 1 - state.power) * Math.exp(-Math.max(0, state.power - 0.3) * 5) : 0;
   if (FROZEN == null) { os.update(dt, t); printer.update(dt); }
+  if (state.mode === 'os' && portrait.matches) syncPocket();
   if (os.on && !Q.has('dbgnoscr')) U.tScreen.value.needsUpdate = true;
   U.uFeed.value = printer.feed;
   // screen glow follows the picture
@@ -407,7 +484,8 @@ function frame(now) {
   camera.position.copy(cam.pos).addScaledVector(right, cam.par.x).addScaledVector(up, cam.par.y).addScaledVector(fwd, cam.par.z);
   camera.fov = cam.fov * (innerWidth / innerHeight < 1.2 && !inOS && !flying ? 1.0 : 1); camera.lookAt(cam.tgt.clone().addScaledVector(right, cam.par.x * 0.35).addScaledVector(up, cam.par.y * 0.35)); 
   // In a close-up, lift the picture so the caption and its links sit underneath
-  lift += ((state.mode === 'close' ? PHONE() ? 0.12 : 0.09 : 0) - lift) * (FROZEN != null || CALM ? 1 : Math.min(1, dt * 3));
+  const closeLift = state.view === 'decks' && innerWidth < innerHeight ? .025 : PHONE() ? .12 : .09;
+  lift += ((state.mode === 'close' ? closeLift : 0) - lift) * (FROZEN != null || CALM ? 1 : Math.min(1, dt * 3));
   if (lift > 0.001) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * lift, innerWidth, innerHeight); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   U.uCam.value.copy(camera.position);
@@ -415,7 +493,7 @@ function frame(now) {
   const EXP = { printer: 1.7, board: 1.9, shelf: 1.75, window: 1.7, post: 1.7, disks: 1.6 }; const eg = state.mode === 'room' || state.mode === 'flyin' || inOS ? 1.55 : (EXP[state.view] || 1.55);
   post.m.uniforms.uExp.value += (eg - post.m.uniforms.uExp.value) * (FROZEN != null ? 1 : Math.min(1, dt * 1.5));
   dust.material.uniforms.uFade.value = 1 - Math.min(1, U.uFlat.value * 3 + (flying ? 0.7 : 0));
-  if (Q.has('dbgnopost')) renderer.render(scene, camera); else if (!(inOS && FROZEN == null && U.uFlat.value > 0.999) || PHONE()) post.render();
+  if (Q.has('dbgnopost')) renderer.render(scene, camera); else if (!(inOS && FROZEN == null && U.uFlat.value > 0.999)) post.render();
 }
 // If the room cannot load, the list of sites becomes the page
 boot().catch(e => { console.error(e); document.body.classList.add('plain'); });

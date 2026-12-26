@@ -298,9 +298,18 @@ export function createOS(hooks = {}) {
       T(this.note || 'Click a site to open it. Arrows and Enter work too.', 8, 304, 8); T('The other icons are just for fun.', 8, 316, 8);
       this.pv = this.nx = null; if (pages > 1) { this.pv = BTN(330, 306, 24, '<', false); T((pg + 1) + '/' + pages, 361, 309, 0); this.nx = BTN(396, 306, 24, '>', false); } },
     pick(i) { const s = SITES[i]; if (!s) return; this.sel = i; if (s.url) { this.note = 'Opening ' + ascii(s.name) + '...'; A.tone(880, 0, 0.08, 'square', 0.05); hooks.go && hooks.go(s); } else { this.note = ascii(s.name) + ' is not open yet. Soon.'; A.tone(180, 0, 0.12, 'square', 0.05); } },
-    page(d) { const n = Math.ceil(SITES.length / PER); this.sel = ((this.sel / PER | 0) + d + n) % n * PER; },
+    perPage: PER,
+    page(d) { const n = Math.ceil(SITES.length / PER); this.sel = ((this.sel / PER | 0) + d + n) % n * PER; this.note = ''; },
     click(x, y) { const pg = this.sel / PER | 0; if (this.pv && hit(this.pv, x, y)) return this.page(-1); if (this.nx && hit(this.nx, x, y)) return this.page(1); this.b.forEach((b, i) => { if (hit(b, x, y)) this.pick(pg * PER + i); }); },
-    key(e, dn) { if (!dn) return false; const n = SITES.length; if (e.key === 'ArrowDown') this.sel = (this.sel + 1) % n; else if (e.key === 'ArrowUp') this.sel = (this.sel + n - 1) % n; else if (e.key === 'Enter') this.pick(this.sel); else return false; return true; },
+    key(e, dn) {
+      if (!dn) return false;
+      if (e.key === 'Enter') { this.pick(this.sel); return true; }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') this.page(e.key === 'ArrowRight' ? 1 : -1);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') this.sel = (this.sel + (e.key === 'ArrowDown' ? 1 : -1) + SITES.length) % SITES.length;
+      else return false;
+      this.note = '';
+      return true;
+    },
   };
 
   // ================= Print
@@ -342,6 +351,15 @@ export function createOS(hooks = {}) {
     if (id === 'orders') { BOX(x + 4, y + 6, 20, 13, 6); R(x + 5, y + 7, 18, 1, 0); R(x + 13, y + 8, 2, 5, 0); R(x + 18, y + 9, 4, 4, 4); }
     if (id === 'print') { BOX(x + 4, y + 11, 20, 9, 7); BOX(x + 8, y + 3, 12, 10, 15); R(x + 10, y + 6, 8, 1, 0); R(x + 10, y + 8, 6, 1, 0); }
   };
+  // Copy the pixel icons once before the first boot frame paints over them.
+  os.programs = ICONS.map(([id, name]) => {
+    const tile = document.createElement('canvas');
+    tile.width = 30; tile.height = 26;
+    g.clearRect(0, 0, 30, 26);
+    icon(id, 0, 0);
+    tile.getContext('2d').drawImage(cv, 0, 0);
+    return { id, name, tile };
+  });
   os.open = (id, x, y) => { let w = os.wins.find(w => w.id === id); const a = apps[id];
     if (!w) { w = { id, app: a, x: x ?? Math.max(52, Math.min(W - a.w - 6, 90 + os.wins.length * 26)), y: y ?? Math.max(16, Math.min(H - a.h - 22, 30 + os.wins.length * 18)), w: a.w, h: a.h + 14 }; os.wins.push(w); if (a.open) a.open(); A.tone(660, 0, 0.04, 'square', 0.04); }
     os.wins.splice(os.wins.indexOf(w), 1); os.wins.push(w); os.focus = w; return w; };
