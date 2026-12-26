@@ -192,9 +192,9 @@ function goView(name, dur = 1.7) { if (name === 'wide' || !views[name]) name = h
 const CAPTIONS = {
   printer: 'Nine pins and a lot of noise. It will print you a list of everything.',
   board: 'Everything that is open, pinned up. Everything that is not, pinned up anyway.',
-  shelf: 'The radio is on. It is usually DJ Junk.',
-  disks: 'Games, mostly. Every label is in the same felt-tip.',
-  post: 'Photos of walls, waiting to go out.',
+  shelf: 'The radio is usually DJ Junk. The rest is reading and watching.',
+  disks: 'Programs, mostly. Every label is in the same felt-tip.',
+  post: 'Photos of walls, and some work for local shops.',
   window: 'It has rained since nine. The city is out there somewhere.',
   desk: 'One desk, one lamp, too many projects.',
 };

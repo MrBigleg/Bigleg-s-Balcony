@@ -61,3 +61,10 @@ button:hover,.go:hover{background:rgba(75,55,28,.9)}
 
 @media(max-width:700px){#hud{left:14px;top:66px;right:14px}#hud h1{font-size:22px}#bar{left:14px;right:14px;top:14px;justify-content:space-between}#menu{right:14px;top:66px}.using #bar{left:14px}#caption{bottom:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Small windows: links sit in one row that slides, so they don't cover what you're looking at */
+@media (max-width:700px),(max-height:640px){
+  #caption div{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;max-width:100vw;padding-inline:14px}
+  #caption div>*{flex:none}
+  #caption button:last-child{order:-1}
+  #caption .soon{order:1}
+}
