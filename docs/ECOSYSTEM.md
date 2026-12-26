@@ -41,6 +41,7 @@ flowchart LR
   list --> board["Corkboard: the first six"]
   list --> disks["Floppy disks: AI apps and The Arcade"]
   list --> shelf["Shelf: Danceoff, blog, videos"]
+  list --> decks["Pink TV above the 1210s: Danceoff"]
   list --> window["Window: Tower"]
   list --> post["Post: The Walls, Rank-in-Maps,<br/>MapsBusinessFinder, CTB"]
 ```
