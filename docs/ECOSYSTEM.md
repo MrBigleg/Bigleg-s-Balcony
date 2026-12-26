@@ -52,7 +52,7 @@ Change the list and the whole room follows. The [README](../README.md) says how.
 | Site | What it is | State | Address |
 |---|---|---|---|
 | Biglegs Tower | A 3D city where every artist gets a tower | Open | [chatgpt.site](https://biglegs-balcony.bigleg.chatgpt.site/), moving to tower.biglegsbalcony.art |
-| Bigleg's Danceoff | Breakdancing rhythm game, music by DJ Junk | Open | [workers.dev](https://biglegs-danceoff.craig-9e8.workers.dev), moving to danceoff.biglegsbalcony.art |
+| Bigleg's Danceoff | Breakdancing rhythm game, music by DJ Junk | Open | [danceoff.biglegsbalcony.art](https://danceoff.biglegsbalcony.art/) |
 | The Walls | Street art across Thailand | Coming soon | Planned: walls.biglegsbalcony.art |
 | The Arcade | Small 1983 games about Google Maps | Coming soon | Planned: arcade.biglegsbalcony.art |
 | AgentPress | Lets ChatGPT work inside WordPress | Open | [chatgpt.site](https://agentpress-webmcp.bigleg.chatgpt.site/) |
@@ -68,7 +68,7 @@ Change the list and the whole room follows. The [README](../README.md) says how.
 
 ## Next
 
-- Move Danceoff and Tower to their biglegsbalcony.art addresses, then update their links in the list.
+- Move Tower to tower.biglegsbalcony.art, then update its link in the list.
 - The Walls: replace the stand-in photos before it opens.
 - The Arcade: put the games online.
 - Open the four AI apps.
