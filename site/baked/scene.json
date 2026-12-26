@@ -1,0 +1,1781 @@
+{
+ "views": {
+  "wide": {
+   "pos": [
+    0.62,
+    -1.5,
+    1.42
+   ],
+   "tgt": [
+    -0.02,
+    1.4,
+    0.98
+   ],
+   "fov": 44
+  },
+  "desk": {
+   "pos": [
+    -0.02,
+    0.2,
+    1.38
+   ],
+   "tgt": [
+    -0.04,
+    1.3,
+    0.9
+   ],
+   "fov": 46
+  },
+  "screen": {
+   "pos": [
+    -0.06,
+    0.78,
+    0.98
+   ],
+   "tgt": [
+    -0.06,
+    1.2,
+    0.97
+   ],
+   "fov": 40
+  },
+  "printer": {
+   "pos": [
+    1.03,
+    0.7200000000000001,
+    1.1
+   ],
+   "tgt": [
+    1.21,
+    1.4100000000000001,
+    0.86
+   ],
+   "fov": 38
+  },
+  "board": {
+   "pos": [
+    0.87,
+    0.72,
+    1.4100000000000001
+   ],
+   "tgt": [
+    0.99,
+    1.6,
+    1.3900000000000001
+   ],
+   "fov": 44
+  },
+  "shelf": {
+   "pos": [
+    -0.3,
+    0.75,
+    1.62
+   ],
+   "tgt": [
+    -0.34,
+    1.6,
+    1.6
+   ],
+   "fov": 44
+  },
+  "disks": {
+   "pos": [
+    -0.5,
+    0.52,
+    1.12
+   ],
+   "tgt": [
+    -0.58,
+    1.05,
+    0.77
+   ],
+   "fov": 40
+  },
+  "post": {
+   "pos": [
+    0.62,
+    0.6,
+    1.16
+   ],
+   "tgt": [
+    0.68,
+    1.06,
+    0.76
+   ],
+   "fov": 40
+  },
+  "window": {
+   "pos": [
+    -0.2,
+    0.2,
+    1.5
+   ],
+   "tgt": [
+    -1.6,
+    0.8,
+    1.45
+   ],
+   "fov": 44
+  }
+ },
+ "hot": [
+  {
+   "name": "screen",
+   "view": "screen",
+   "pos": [
+    -0.06,
+    1.2,
+    0.97
+   ],
+   "r": 0.2
+  },
+  {
+   "name": "printer",
+   "view": "printer",
+   "pos": [
+    1.23,
+    1.3,
+    0.75
+   ],
+   "r": 0.26
+  },
+  {
+   "name": "board",
+   "view": "board",
+   "pos": [
+    0.99,
+    1.6,
+    1.3900000000000001
+   ],
+   "r": 0.36
+  },
+  {
+   "name": "shelf",
+   "view": "shelf",
+   "pos": [
+    -0.35,
+    1.5,
+    1.6
+   ],
+   "r": 0.34
+  },
+  {
+   "name": "disks",
+   "view": "disks",
+   "pos": [
+    -0.62,
+    1.03,
+    0.79
+   ],
+   "r": 0.15
+  },
+  {
+   "name": "post",
+   "view": "post",
+   "pos": [
+    0.69,
+    1.04,
+    0.78
+   ],
+   "r": 0.16
+  },
+  {
+   "name": "window",
+   "view": "window",
+   "pos": [
+    -1.6,
+    0.8,
+    1.5
+   ],
+   "r": 0.5
+  }
+ ],
+ "anch": {
+  "cord": [
+   -1.54,
+   1.26,
+   1.98,
+   0.72
+  ],
+  "screen": {
+   "c": [
+    -0.06,
+    1.214,
+    0.97
+   ],
+   "w": 0.284,
+   "h": 0.213,
+   "bulge": 0.011
+  },
+  "lamp": {
+   "pos": [
+    -0.4075002074241638,
+    1.2475001811981201,
+    1.2897922992706299
+   ],
+   "dir": [
+    0.35713648796081543,
+    -0.3571365177631378,
+    -0.8630799651145935
+   ]
+  },
+  "printer": {
+   "hx0": 1.095,
+   "hx1": 1.325,
+   "feed_len": 0.7157349925415266,
+   "feed_w": 0.241,
+   "pos": [
+    1.23,
+    1.3,
+    0.7
+   ]
+  },
+  "clip": {
+   "pos": [
+    1.4718021154403687,
+    1.128501534461975,
+    0.957874596118927
+   ],
+   "dir": [
+    -0.6831613183021545,
+    0.7084635496139526,
+    -0.17711588740348816
+   ]
+  }
+ },
+ "probe": [
+  -0.009999999999999995,
+  0.95,
+  1.12
+ ],
+ "room": [
+  -1.6,
+  -1.7,
+  0,
+  1.6,
+  1.6,
+  2.4
+ ],
+ "atlas": 4096,
+ "decals": {
+  "spine": {
+   "kind": "spine",
+   "title": "Disk Formats Inside Out",
+   "author": "G. Ferris",
+   "color": "c9a227",
+   "wear": 0.5655684931833506,
+   "px": [
+    108,
+    652
+   ],
+   "rect": [
+    3072,
+    3,
+    108,
+    652
+   ]
+  },
+  "spine.001": {
+   "kind": "spine",
+   "title": "Forty Games to Type In",
+   "author": "L. Amberley",
+   "color": "7a1f1f",
+   "wear": 0.17995518115858444,
+   "px": [
+    108,
+    576
+   ],
+   "rect": [
+    1792,
+    1137,
+    108,
+    576
+   ]
+  },
+  "spine.002": {
+   "kind": "spine",
+   "title": "Compiler Construction Notes",
+   "author": "S. Whitlow",
+   "color": "d8d0b8",
+   "wear": 0.29561348722447167,
+   "px": [
+    156,
+    637
+   ],
+   "rect": [
+    3300,
+    3,
+    156,
+    637
+   ]
+  },
+  "spine.003": {
+   "kind": "spine",
+   "title": "Memory Models",
+   "author": "B. Oyelaran",
+   "color": "3a3a3a",
+   "wear": 0.08993631888858034,
+   "px": [
+    83,
+    738
+   ],
+   "rect": [
+    1584,
+    3,
+    83,
+    738
+   ]
+  },
+  "spine.004": {
+   "kind": "spine",
+   "title": "Serial Ports and Protocols",
+   "author": "H. Castell",
+   "color": "1f3d6b",
+   "wear": 0.8088658349424833,
+   "px": [
+    108,
+    585
+   ],
+   "rect": [
+    898,
+    1137,
+    108,
+    585
+   ]
+  },
+  "spine.005": {
+   "kind": "spine",
+   "title": "Text Adventures: A Method",
+   "author": "F. Moorcroft",
+   "color": "204a4a",
+   "wear": 0.1424145694212785,
+   "px": [
+    156,
+    598
+   ],
+   "rect": [
+    206,
+    1137,
+    156,
+    598
+   ]
+  },
+  "spine.006": {
+   "kind": "spine",
+   "title": "The Small Business Ledger",
+   "author": "V. Harrow",
+   "color": "b5651d",
+   "wear": 0.6153176940259831,
+   "px": [
+    83,
+    705
+   ],
+   "rect": [
+    2707,
+    3,
+    83,
+    705
+   ]
+  },
+  "spine.007": {
+   "kind": "spine",
+   "title": "Keyboard Scan Codes",
+   "author": "W. Tench",
+   "color": "2f5a3a",
+   "wear": 0.13827907174006981,
+   "px": [
+    83,
+    717
+   ],
+   "rect": [
+    2205,
+    3,
+    83,
+    717
+   ]
+  },
+  "spine.008": {
+   "kind": "spine",
+   "title": "Linkers and Loaders Primer",
+   "author": "A. Sedge",
+   "color": "8a3a1a",
+   "wear": 0.18040044592630455,
+   "px": [
+    156,
+    717
+   ],
+   "rect": [
+    2294,
+    3,
+    156,
+    717
+   ]
+  },
+  "spine.009": {
+   "kind": "spine",
+   "title": "Assembler for the 86 Family",
+   "author": "K. Dornhelm",
+   "color": "6b2f5a",
+   "wear": 0.866472862828206,
+   "px": [
+    65,
+    589
+   ],
+   "rect": [
+    827,
+    1137,
+    65,
+    589
+   ]
+  },
+  "spine.010": {
+   "kind": "spine",
+   "title": "Structured BASIC",
+   "author": "A. Pryce",
+   "color": "c9a227",
+   "wear": 0.11674553323349146,
+   "px": [
+    131,
+    621
+   ],
+   "rect": [
+    3741,
+    3,
+    131,
+    621
+   ]
+  },
+  "spine.011": {
+   "kind": "spine",
+   "title": "The C Workbook",
+   "author": "Hale & Iwu",
+   "color": "7a1f1f",
+   "wear": 0.6546166789676354,
+   "px": [
+    131,
+    744
+   ],
+   "rect": [
+    1447,
+    3,
+    131,
+    744
+   ]
+  },
+  "spine.012": {
+   "kind": "spine",
+   "title": "Planar Graphics by Hand",
+   "author": "M. Sorrel",
+   "color": "d8d0b8",
+   "wear": 0.3322493110282667,
+   "px": [
+    131,
+    626
+   ],
+   "rect": [
+    3462,
+    3,
+    131,
+    626
+   ]
+  },
+  "spine.013": {
+   "kind": "spine",
+   "title": "Interrupts Explained",
+   "author": "J. Tavish",
+   "color": "3a3a3a",
+   "wear": 0.3689365821792643,
+   "px": [
+    65,
+    728
+   ],
+   "rect": [
+    1972,
+    3,
+    65,
+    728
+   ]
+  },
+  "spine.014": {
+   "kind": "spine",
+   "title": "Sixteen Colours",
+   "author": "O. Lindqvist",
+   "color": "1f3d6b",
+   "wear": 0.33369015982039896,
+   "px": [
+    108,
+    714
+   ],
+   "rect": [
+    2456,
+    3,
+    108,
+    714
+   ]
+  },
+  "spine.015": {
+   "kind": "spine",
+   "title": "Sound Chips and Timers",
+   "author": "R. Okoro",
+   "color": "204a4a",
+   "wear": 0.793784426578222,
+   "px": [
+    108,
+    606
+   ],
+   "rect": [
+    92,
+    1137,
+    108,
+    606
+   ]
+  },
+  "spine.016": {
+   "kind": "spine",
+   "title": "Games That Fit on One Disk",
+   "author": "P. Vane",
+   "color": "b5651d",
+   "wear": 0.13970673733636196,
+   "px": [
+    65,
+    594
+   ],
+   "rect": [
+    505,
+    1137,
+    65,
+    594
+   ]
+  },
+  "spine.017": {
+   "kind": "spine",
+   "title": "The Modem Handbook",
+   "author": "D. Ashby",
+   "color": "3a3a3a",
+   "wear": 0.9835575602858322,
+   "px": [
+    83,
+    594
+   ],
+   "rect": [
+    576,
+    1137,
+    83,
+    594
+   ]
+  },
+  "spine.018": {
+   "kind": "spine",
+   "title": "Data Structures in Small Memory",
+   "author": "Y. Marchetti",
+   "color": "1f3d6b",
+   "wear": 0.6173272114355829,
+   "px": [
+    131,
+    585
+   ],
+   "rect": [
+    1012,
+    1137,
+    131,
+    585
+   ]
+  },
+  "spine.019": {
+   "kind": "spine",
+   "title": "Selling Software by Post",
+   "author": "E. Rook",
+   "color": "204a4a",
+   "wear": 0.24367252209790768,
+   "px": [
+    65,
+    622
+   ],
+   "rect": [
+    3670,
+    3,
+    65,
+    622
+   ]
+  },
+  "spine.020": {
+   "kind": "spine",
+   "title": "Maze Algorithms",
+   "author": "T. Hallam",
+   "color": "b5651d",
+   "wear": 0.7880679209905328,
+   "px": [
+    156,
+    656
+   ],
+   "rect": [
+    2910,
+    3,
+    156,
+    656
+   ]
+  },
+  "spine.021": {
+   "kind": "spine",
+   "title": "Pascal by Example",
+   "author": "C. Dunmore",
+   "color": "2f5a3a",
+   "wear": 0.8157019679450226,
+   "px": [
+    156,
+    730
+   ],
+   "rect": [
+    1810,
+    3,
+    156,
+    730
+   ]
+  },
+  "spine.022": {
+   "kind": "spine",
+   "title": "Fixed-Point Maths",
+   "author": "I. Brandt",
+   "color": "8a3a1a",
+   "wear": 0.8714094350895578,
+   "px": [
+    131,
+    711
+   ],
+   "rect": [
+    2570,
+    3,
+    131,
+    711
+   ]
+  },
+  "spine.023": {
+   "kind": "spine",
+   "title": "The Sprite Book",
+   "author": "N. Quill",
+   "color": "6b2f5a",
+   "wear": 0.5844892373715186,
+   "px": [
+    131,
+    735
+   ],
+   "rect": [
+    1673,
+    3,
+    131,
+    735
+   ]
+  },
+  "spine.024": {
+   "kind": "spine",
+   "title": "Disk Formats Inside Out",
+   "author": "G. Ferris",
+   "color": "c9a227",
+   "wear": 0.7787431452950364,
+   "px": [
+    108,
+    684
+   ],
+   "rect": [
+    2796,
+    3,
+    108,
+    684
+   ]
+  },
+  "spine.025": {
+   "kind": "spine",
+   "title": "Forty Games to Type In",
+   "author": "L. Amberley",
+   "color": "7a1f1f",
+   "wear": 0.7111556742891083,
+   "px": [
+    65,
+    626
+   ],
+   "rect": [
+    3599,
+    3,
+    65,
+    626
+   ]
+  },
+  "spine.026": {
+   "kind": "spine",
+   "title": "Compiler Construction Notes",
+   "author": "S. Whitlow",
+   "color": "d8d0b8",
+   "wear": 0.16295062156073015,
+   "px": [
+    156,
+    620
+   ],
+   "rect": [
+    3878,
+    3,
+    156,
+    620
+   ]
+  },
+  "spine.027": {
+   "kind": "spine",
+   "title": "Memory Models",
+   "author": "B. Oyelaran",
+   "color": "3a3a3a",
+   "wear": 0.46450212146274783,
+   "px": [
+    83,
+    610
+   ],
+   "rect": [
+    3,
+    1137,
+    83,
+    610
+   ]
+  },
+  "spine.028": {
+   "kind": "spine",
+   "title": "Serial Ports and Protocols",
+   "author": "H. Castell",
+   "color": "1f3d6b",
+   "wear": 0.6885835552645803,
+   "px": [
+    156,
+    579
+   ],
+   "rect": [
+    1630,
+    1137,
+    156,
+    579
+   ]
+  },
+  "spine.029": {
+   "kind": "spine",
+   "title": "Text Adventures: A Method",
+   "author": "F. Moorcroft",
+   "color": "204a4a",
+   "wear": 0.053973336149147344,
+   "px": [
+    108,
+    642
+   ],
+   "rect": [
+    3186,
+    3,
+    108,
+    642
+   ]
+  },
+  "spine.030": {
+   "kind": "spine",
+   "title": "The Small Business Ledger",
+   "author": "V. Harrow",
+   "color": "b5651d",
+   "wear": 0.8759727546856545,
+   "px": [
+    156,
+    720
+   ],
+   "rect": [
+    2043,
+    3,
+    156,
+    720
+   ]
+  },
+  "spine.031": {
+   "kind": "spine",
+   "title": "Keyboard Scan Codes",
+   "author": "W. Tench",
+   "color": "2f5a3a",
+   "wear": 0.2695407505189533,
+   "px": [
+    156,
+    592
+   ],
+   "rect": [
+    665,
+    1137,
+    156,
+    592
+   ]
+  },
+  "spine.032": {
+   "kind": "spine",
+   "title": "Linkers and Loaders Primer",
+   "author": "A. Sedge",
+   "color": "8a3a1a",
+   "wear": 0.719480897866626,
+   "px": [
+    83,
+    585
+   ],
+   "rect": [
+    1149,
+    1137,
+    83,
+    585
+   ]
+  },
+  "spine.033": {
+   "kind": "spine",
+   "title": "Assembler for the 86 Family",
+   "author": "K. Dornhelm",
+   "color": "6b2f5a",
+   "wear": 0.9964959738057118,
+   "px": [
+    131,
+    596
+   ],
+   "rect": [
+    368,
+    1137,
+    131,
+    596
+   ]
+  },
+  "radio_face": {
+   "kind": "radio",
+   "px": [
+    871,
+    360
+   ],
+   "rect": [
+    291,
+    2856,
+    871,
+    360
+   ]
+  },
+  "mon_badge": {
+   "kind": "badge",
+   "text": "Halden VM-15",
+   "px": [
+    235,
+    56
+   ],
+   "rect": [
+    2660,
+    3774,
+    235,
+    56
+   ]
+  },
+  "mon_note": {
+   "kind": "sticky",
+   "text": "BACK UP\nBEFORE\nBED!",
+   "px": [
+    251,
+    251
+   ],
+   "rect": [
+    1743,
+    3515,
+    251,
+    251
+   ]
+  },
+  "speed": {
+   "kind": "seg",
+   "text": "33",
+   "px": [
+    191,
+    112
+   ],
+   "rect": [
+    1817,
+    3774,
+    191,
+    112
+   ]
+  },
+  "panel_text": {
+   "kind": "panel",
+   "px": [
+    705,
+    235
+   ],
+   "rect": [
+    2000,
+    3515,
+    705,
+    235
+   ]
+  },
+  "tower_badge": {
+   "kind": "badge",
+   "text": "Corvane 386/33",
+   "px": [
+    235,
+    75
+   ],
+   "rect": [
+    2014,
+    3774,
+    235,
+    75
+   ]
+  },
+  "tower_sticker": {
+   "kind": "sticky2",
+   "text": "DO NOT\nSWITCH OFF\ncompiling",
+   "px": [
+    236,
+    138
+   ],
+   "rect": [
+    933,
+    3774,
+    236,
+    138
+   ]
+  },
+  "key_legends": {
+   "kind": "legends",
+   "rows": [
+    [
+     -0.062,
+     [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    [
+     -0.036,
+     [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+     ]
+    ],
+    [
+     -0.018,
+     [
+      1.5,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1.5
+     ]
+    ],
+    [
+     0.0,
+     [
+      1.75,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2.25
+     ]
+    ],
+    [
+     0.018,
+     [
+      2.25,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2.75
+     ]
+    ],
+    [
+     0.036,
+     [
+      1.5,
+      1,
+      1.5,
+      6.0,
+      1.5,
+      1,
+      1.5
+     ]
+    ]
+   ],
+   "u": 0.0182,
+   "w": 0.44999999999999996,
+   "h": 0.14,
+   "x0": 0.004,
+   "px": [
+    1775,
+    552
+   ],
+   "rect": [
+    1616,
+    1753,
+    1775,
+    552
+   ]
+  },
+  "mousepad_top": {
+   "kind": "mousepad",
+   "px": [
+    507,
+    434
+   ],
+   "rect": [
+    3448,
+    2323,
+    507,
+    434
+   ]
+  },
+  "modem_text": {
+   "kind": "modem",
+   "names": [
+    "HS",
+    "AA",
+    "CD",
+    "OH",
+    "RD",
+    "SD",
+    "TR",
+    "MR"
+   ],
+   "brand": "Tarn 2400",
+   "px": [
+    924,
+    146
+   ],
+   "rect": [
+    3,
+    3774,
+    924,
+    146
+   ]
+  },
+  "notepad_top": {
+   "kind": "notepad",
+   "px": [
+    386,
+    583
+   ],
+   "rect": [
+    1238,
+    1137,
+    386,
+    583
+   ]
+  },
+  "tea_ring": {
+   "kind": "tearing",
+   "px": [
+    488,
+    488
+   ],
+   "rect": [
+    2322,
+    2323,
+    488,
+    488
+   ]
+  },
+  "floppy_label": {
+   "kind": "floppy",
+   "text": "PIP v0.7 MASTER",
+   "tint": 0.22109905282791786,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    2532,
+    2856,
+    342,
+    253
+   ]
+  },
+  "floppy_label.001": {
+   "kind": "floppy",
+   "text": "TRACKER tunes",
+   "tint": 0.32942056094149197,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    2880,
+    2856,
+    342,
+    253
+   ]
+  },
+  "floppy_label.002": {
+   "kind": "floppy",
+   "text": "BBS uploads",
+   "tint": 0.9994431557192643,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    3228,
+    2856,
+    342,
+    253
+   ]
+  },
+  "floppy_label.003": {
+   "kind": "floppy",
+   "text": "accounts 90",
+   "tint": 0.284148642205463,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    3576,
+    2856,
+    342,
+    253
+   ]
+  },
+  "floppy_label.004": {
+   "kind": "floppy",
+   "text": "SPRITES bak 12/10",
+   "tint": 0.7483120818772802,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    3,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.005": {
+   "kind": "floppy",
+   "text": "source N-Z",
+   "tint": 0.8273345916943206,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    351,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.006": {
+   "kind": "floppy",
+   "text": "DEMO for mag",
+   "tint": 0.535623320437289,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    699,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.007": {
+   "kind": "floppy",
+   "text": "PIP - orders copy",
+   "tint": 0.5924457192693732,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    1047,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.008": {
+   "kind": "floppy",
+   "text": "source A-M",
+   "tint": 0.06736477053193335,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    1395,
+    3256,
+    342,
+    253
+   ]
+  },
+  "diskbox_label": {
+   "kind": "boxlabel",
+   "text": "PIP MASTERS",
+   "px": [
+    315,
+    138
+   ],
+   "rect": [
+    1175,
+    3774,
+    315,
+    138
+   ]
+  },
+  "floppy_label.009": {
+   "kind": "floppy",
+   "text": "PIP v0.7 MASTER",
+   "tint": 0.4898235221095074,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    1743,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.010": {
+   "kind": "floppy",
+   "text": "TRACKER tunes",
+   "tint": 0.3207731856114384,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    2091,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.011": {
+   "kind": "floppy",
+   "text": "BBS uploads",
+   "tint": 0.9216371180841536,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    2439,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.012": {
+   "kind": "floppy",
+   "text": "accounts 90",
+   "tint": 0.0679005875492259,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    2787,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.013": {
+   "kind": "floppy",
+   "text": "SPRITES bak 12/10",
+   "tint": 0.2706423848266344,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    3135,
+    3256,
+    342,
+    253
+   ]
+  },
+  "floppy_label.014": {
+   "kind": "floppy",
+   "text": "source N-Z",
+   "tint": 0.630378460007237,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    3483,
+    3256,
+    342,
+    253
+   ]
+  },
+  "diskbox_label.001": {
+   "kind": "boxlabel",
+   "text": "BLANKS",
+   "px": [
+    315,
+    138
+   ],
+   "rect": [
+    1496,
+    3774,
+    315,
+    138
+   ]
+  },
+  "floppy_label.015": {
+   "kind": "floppy",
+   "text": "PIP v0.7 MASTER",
+   "tint": 0.6937419513344758,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    3,
+    3515,
+    342,
+    253
+   ]
+  },
+  "floppy_label.016": {
+   "kind": "floppy",
+   "text": "TRACKER tunes",
+   "tint": 0.5041015917473325,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    351,
+    3515,
+    342,
+    253
+   ]
+  },
+  "floppy_label.017": {
+   "kind": "floppy",
+   "text": "DEMO for mag",
+   "tint": 0.12687890636326848,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    699,
+    3515,
+    342,
+    253
+   ]
+  },
+  "floppy_label.018": {
+   "kind": "floppy",
+   "text": "SPRITES bak 12/10",
+   "tint": 0.9324017758925687,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    1047,
+    3515,
+    342,
+    253
+   ]
+  },
+  "floppy_label.019": {
+   "kind": "floppy",
+   "text": "BBS uploads",
+   "tint": 0.665539709009358,
+   "px": [
+    342,
+    253
+   ],
+   "rect": [
+    1395,
+    3515,
+    342,
+    253
+   ]
+  },
+  "envelope_top": {
+   "kind": "envelope",
+   "addr": [
+    "The Computer Club",
+    "Fennick School",
+    "Lower Marrow"
+   ],
+   "stamp": true,
+   "px": [
+    767,
+    527
+   ],
+   "rect": [
+    3,
+    2323,
+    767,
+    527
+   ]
+  },
+  "envelope_top.001": {
+   "kind": "envelope",
+   "addr": [
+    "S. Whitcombe",
+    "27 Tanners Rise",
+    "Eddlesmere"
+   ],
+   "stamp": true,
+   "px": [
+    767,
+    527
+   ],
+   "rect": [
+    776,
+    2323,
+    767,
+    527
+   ]
+  },
+  "envelope_top.002": {
+   "kind": "envelope",
+   "addr": [
+    "Ms R. Adeyemi",
+    "Flat 2, 9 Quarry Row",
+    "Stonehallow"
+   ],
+   "stamp": false,
+   "px": [
+    767,
+    527
+   ],
+   "rect": [
+    1549,
+    2323,
+    767,
+    527
+   ]
+  },
+  "listing_desk": {
+   "kind": "listing",
+   "px": [
+    671,
+    894
+   ],
+   "rect": [
+    770,
+    3,
+    671,
+    894
+   ]
+  },
+  "printer_badge": {
+   "kind": "badge",
+   "text": "Pemberly P-80  9 pin",
+   "px": [
+    399,
+    75
+   ],
+   "rect": [
+    2255,
+    3774,
+    399,
+    75
+   ]
+  },
+  "printer_panel_t": {
+   "kind": "ppanel",
+   "px": [
+    282,
+    470
+   ],
+   "rect": [
+    3160,
+    2323,
+    282,
+    470
+   ]
+  },
+  "fanfold_top": {
+   "kind": "fanfold",
+   "px": [
+    498,
+    576
+   ],
+   "rect": [
+    1906,
+    1137,
+    498,
+    576
+   ]
+  },
+  "carton_label": {
+   "kind": "carton",
+   "text": "LISTING PAPER\n2000 sheets  9.5 x 11",
+   "px": [
+    488,
+    219
+   ],
+   "rect": [
+    2711,
+    3515,
+    488,
+    219
+   ]
+  },
+  "order_form": {
+   "kind": "orderform",
+   "o": [
+    "0412",
+    "D. Pellow",
+    "Brackenmoor",
+    "Pip in the Cellar",
+    "6.00",
+    "cheque"
+   ],
+   "px": [
+    417,
+    564
+   ],
+   "rect": [
+    2410,
+    1137,
+    417,
+    564
+   ]
+  },
+  "order_form.001": {
+   "kind": "orderform",
+   "o": [
+    "0413",
+    "R. Adeyemi",
+    "Stonehallow",
+    "Pip + Hexagram",
+    "9.50",
+    "postal order"
+   ],
+   "px": [
+    417,
+    564
+   ],
+   "rect": [
+    2833,
+    1137,
+    417,
+    564
+   ]
+  },
+  "order_form.002": {
+   "kind": "orderform",
+   "o": [
+    "0414",
+    "J. Vance",
+    "Otterby St Giles",
+    "Pip in the Cellar",
+    "6.00",
+    "cheque"
+   ],
+   "px": [
+    417,
+    564
+   ],
+   "rect": [
+    3256,
+    1137,
+    417,
+    564
+   ]
+  },
+  "order_form.003": {
+   "kind": "orderform",
+   "o": [
+    "0416",
+    "S. Whitcombe",
+    "Eddlesmere",
+    "Hexagram",
+    "4.50",
+    "coins taped to card"
+   ],
+   "px": [
+    417,
+    564
+   ],
+   "rect": [
+    3,
+    1753,
+    417,
+    564
+   ]
+  },
+  "level_sketch": {
+   "kind": "level",
+   "px": [
+    761,
+    564
+   ],
+   "rect": [
+    426,
+    1753,
+    761,
+    564
+   ]
+  },
+  "todo": {
+   "kind": "todo",
+   "px": [
+    282,
+    394
+   ],
+   "rect": [
+    3,
+    2856,
+    282,
+    394
+   ]
+  },
+  "letter": {
+   "kind": "letter",
+   "px": [
+    417,
+    564
+   ],
+   "rect": [
+    1193,
+    1753,
+    417,
+    564
+   ]
+  },
+  "review": {
+   "kind": "clipping",
+   "px": [
+    338,
+    479
+   ],
+   "rect": [
+    2816,
+    2323,
+    338,
+    479
+   ]
+  },
+  "calendar": {
+   "kind": "calendar",
+   "px": [
+    761,
+    1128
+   ],
+   "rect": [
+    3,
+    3,
+    761,
+    1128
+   ]
+  },
+  "carton_text": {
+   "kind": "felt",
+   "text": "PADDED BAGS\nsize 2",
+   "px": [
+    676,
+    315
+   ],
+   "rect": [
+    1168,
+    2856,
+    676,
+    315
+   ]
+  },
+  "carton_text2": {
+   "kind": "felt",
+   "text": "MANUALS\n(photocopied)",
+   "px": [
+    676,
+    315
+   ],
+   "rect": [
+    1850,
+    2856,
+    676,
+    315
+   ]
+  },
+  "manual_cover": {
+   "kind": "manual",
+   "px": [
+    389,
+    547
+   ],
+   "rect": [
+    3397,
+    1753,
+    389,
+    547
+   ]
+  }
+ },
+ "window": [
+  -1.6500000000000001,
+  0.3,
+  1.02,
+  1.3,
+  2.0
+ ],
+ "leds": [
+  "HS",
+  "AA",
+  "CD",
+  "OH",
+  "RD",
+  "SD",
+  "TR",
+  "MR"
+ ],
+ "screen_e": 4.0
+}

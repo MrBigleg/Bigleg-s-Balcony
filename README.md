@@ -1,26 +1,37 @@
 # Bigleg's Balcony
 
-The front door at biglegsbalcony.art. One page that leads to every Bigleg app.
+The homepage at biglegsbalcony.art: a bedroom late one night in 1990. The computer, the corkboard and the things in the room lead to every Bigleg site.
 
-Plain HTML and CSS in `site/`. No build step and nothing to install.
+No build step. Run it with `cd site && python3 -m http.server`, then open http://localhost:8000. It won't work by double-clicking the file.
 
-- **Look at it:** open `site/index.html`, or run `npx wrangler dev`
-- **Change an app's address:** edit its links in `site/index.html` (Tower and Danceoff each appear more than once)
-- **Open a "Coming soon" app:** swap its `<p class="soon">` for `<a class="btn" href="…">`
-- **Deploy:** `npx wrangler deploy`. The Cloudflare account is pinned in `wrangler.jsonc`
-- **Other addresses:** `redirect/` sends biglegsbalcony.com and both www addresses to biglegsbalcony.art. Deploy it with `npx wrangler deploy -c redirect/wrangler.jsonc`
+## Add, change or remove a site
 
-| App | Repository | Address now | Planned address |
-|---|---|---|---|
-| Tower | biglegs-tower | biglegs-balcony.bigleg.chatgpt.site | tower.biglegsbalcony.art |
-| Danceoff | biglegs-danceoff | biglegs-danceoff.craig-9e8.workers.dev | danceoff.biglegsbalcony.art |
-| Walls | BiglegsBalcony | not online yet | walls.biglegsbalcony.art |
-| Arcade | rank-in-maps-seo-arcade | not online yet | arcade.biglegsbalcony.art |
+Edit the list in `site/index.html`. That's the only place. The computer, corkboard, objects, printer and "All the sites" menu all read it, and it's what search engines and devices without 3D see. The comment above the list explains each setting.
 
-The React page that used to live here is in the git history, up to commit `d8f181b`.
+- The first six sites get a poster on the corkboard, in list order. The computer pages through any number.
+- Objects that can hold links: `board`, `disks`, `post`, `printer`, `shelf`, `window`.
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `site/index.html`, `site/room.css` | The page, the list of sites, the buttons and menu |
+| `site/src/main.js` | The 3D room, camera and clicking. Captions are in `CAPTIONS` |
+| `site/src/os.js` | The computer and its programs. `apps.sites` is the list |
+| `site/src/decals.js` | Every poster, label and book spine |
+| `site/baked/` | The room's shapes and lighting |
+| `redirect/` | Sends biglegsbalcony.com and the www addresses to biglegsbalcony.art |
+
+The room comes from Shareware, 1990 in `Agent-Gabriel/craigburton.info`. Its Blender script and full-size lighting images are there. The copies here are compressed from about 33 MB to 6 MB.
+
+Useful addresses: `?view=board` starts at an object, `?os=1` starts on the computer, `?t=9` freezes time for screenshots. Test the BASIC program with `node tools/basic_test.mjs`.
+
+## Deploy
+
+`npx wrangler deploy` for the site, `npx wrangler deploy -c redirect/wrangler.jsonc` for the forwarding. The Cloudflare account is pinned in both.
 
 ## Credits
 
 Built by Craig Burton and the team at [CTB Digital Marketing](https://ctbmarketing.com), the consultancy behind [Rank-in-Maps](https://www.rank-in-maps.com/).
 
-DJ Junk's music and graffiti appear in Danceoff, used with his OK. The MIT licence covers the code, not the artwork in `site/img`. Fonts are Bowlby One and Barlow, both under the SIL Open Font Licence.
+DJ Junk's music and graffiti appear in Danceoff, used with his OK. [three.js](https://threejs.org) is MIT licensed. The fonts are under the SIL Open Font Licence, except Permanent Marker and Special Elite, which are Apache 2.0. The MIT licence doesn't cover the artwork in `site/img`.

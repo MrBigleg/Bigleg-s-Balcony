@@ -1,87 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <title>Bigleg's Balcony</title>
-<meta name="claude:search" content="The front door to Bigleg's Balcony: a street art landing page with a sunset balcony, a graffiti logo and a section for each app. Follow it to the 3D artists' city or the breakdancing game, and see what is coming next.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Street art you can walk through, a breakdancing game, and more on the way.">
-<meta name="theme-color" content="#14202b">
+<meta name="description" content="A bedroom late one night in 1990. Use the computer, or poke around the room, to find everything Bigleg has made.">
+<meta name="theme-color" content="#070605">
 <link rel="canonical" href="https://biglegsbalcony.art/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://biglegsbalcony.art/">
 <meta property="og:title" content="Bigleg's Balcony">
-<meta property="og:description" content="Street art you can walk through, a breakdancing game, and more on the way.">
+<meta property="og:description" content="A bedroom late one night in 1990. Everything Bigleg has made is in here somewhere.">
 <meta property="og:image" content="https://biglegsbalcony.art/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/bowlby-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="room.css">
 </head>
 <body>
-<a class="skip" href="#apps">Skip to the apps</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header id="hud"><h1>Bigleg’s Balcony</h1><p>Click the computer for all the sites, or poke around the room.</p></header>
+<div id="bar"><button id="osBack">Back to the room</button><button id="sound" aria-pressed="false">Sound off</button><button id="menuBtn" aria-expanded="false" aria-controls="menu">All the sites</button></div>
 
-<header class="hero">
-  <img class="fill" src="img/balcony.webp" srcset="img/balcony-s.webp 900w, img/balcony.webp 1672w" sizes="max(100vw, 160vh)" width="1672" height="941" alt="" fetchpriority="high">
-  <nav aria-label="Main">
-    <a href="#tower">Tower</a>
-    <a href="#danceoff">Danceoff</a>
-    <a href="#walls">Walls</a>
-    <a href="#arcade">Arcade</a>
-  </nav>
-  <div class="intro">
-    <h1><img src="img/logo.webp" width="885" height="567" alt="Bigleg's Balcony"></h1>
-    <p>Street art you can walk through, a dance-off you can lose, and more being built upstairs.</p>
-    <div class="go">
-      <a class="btn" href="https://biglegs-balcony.bigleg.chatgpt.site/">Walk the Tower</a>
-      <a class="btn alt" href="https://biglegs-danceoff.craig-9e8.workers.dev">Start a dance-off</a>
-    </div>
-  </div>
-</header>
+<!--
+  THE LIST OF SITES. This is the only place to add, change or remove one.
+  The computer, the corkboard, the objects in the room, the printer and the "All the sites" menu all read it.
 
-<main id="apps">
-  <section id="tower">
-    <img class="fill" src="img/tower.webp" srcset="img/tower-s.webp 900w, img/tower.webp 1672w" sizes="max(100vw, 130vh)" width="1672" height="941" loading="lazy" alt="Three graffiti-covered towers with neon crowns, seen across the river at night">
-    <div class="text">
-      <h2>Biglegs Tower</h2>
-      <p>A 3D city on the Harlem River, 1986, where every artist gets a tower. Climb the stairs, take a portal or send up the drone.</p>
-      <p>Artists can ask for a handle and put their own work on the walls.</p>
-      <a class="btn" href="https://biglegs-balcony.bigleg.chatgpt.site/">Walk the Tower</a>
-    </div>
-  </section>
+    data-in      which objects lead here: board disks post printer shelf window (more than one is fine)
+    data-poster  picture for the corkboard. The first six sites get pinned up, in this order
+    data-colour  poster colour, used on its own when there is no picture
+    data-blurb   one short line for the computer, about 60 letters
 
-  <section id="danceoff">
-    <div class="text">
-      <h2>Bigleg’s Danceoff</h2>
-      <p>Breakdancing outside a record shop. Hit the beat, get greedy, land on your face.</p>
-      <p>Plays in your browser. Bring headphones or decent speakers.</p>
-      <a class="btn" href="https://biglegs-danceoff.craig-9e8.workers.dev">Start a dance-off</a>
-      <p class="small">Music and graffiti by DJ Junk.</p>
-    </div>
-    <a class="shot" href="https://biglegs-danceoff.craig-9e8.workers.dev" tabindex="-1" aria-hidden="true"><img src="img/danceoff.webp" width="1280" height="720" loading="lazy" alt=""></a>
-  </section>
+  Not online yet? Use <b> instead of <a href="...">.
+-->
+<nav id="menu" aria-label="All the sites">
+  <ul id="sites">
+    <li data-in="board window" data-poster="img/tower-s.webp" data-colour="#3b1f56" data-blurb="A 3D city where every artist gets a tower">
+      <a href="https://biglegs-balcony.bigleg.chatgpt.site/">Biglegs Tower</a>
+      <p>A 3D city on the Harlem River, 1986, where every artist gets a tower.</p>
+    </li>
+    <li data-in="board shelf" data-poster="img/danceoff.webp" data-colour="#ff4a2f" data-blurb="Breakdancing outside a record shop. Music by DJ Junk">
+      <a href="https://biglegs-danceoff.craig-9e8.workers.dev">Bigleg’s Danceoff</a>
+      <p>Hit the beat, get greedy, land on your face. Music and graffiti by DJ Junk.</p>
+    </li>
+    <li data-in="board post" data-colour="#0f9a86" data-blurb="Street art across Thailand, and who painted it">
+      <b>The Walls</b>
+      <p>A directory of street art across Thailand.</p>
+    </li>
+    <li data-in="board disks" data-poster="img/arcade.webp" data-colour="#22141a" data-blurb="Small 1983 games about being found on Google Maps">
+      <b>The Arcade</b>
+      <p>A 1983 cabinet of small games about getting a business found on Google Maps.</p>
+    </li>
+  </ul>
+</nav>
 
-  <section id="walls">
-    <div class="text">
-      <h2>The Walls</h2>
-      <p>A directory of street art across Thailand: who painted it, where it is, and whether it’s likely to be there next year.</p>
-      <p class="soon">Coming soon</p>
-    </div>
-    <p class="places" aria-hidden="true"><span>Bangkok</span><span>Chiang Mai</span><span>Phuket</span></p>
-  </section>
-
-  <section id="arcade">
-    <img class="cab" src="img/arcade.webp" width="610" height="356" loading="lazy" alt="A pixel-art arcade cabinet with a 5-Star Tapper sign, glowing orange in a dark room">
-    <div class="text">
-      <h2>The Arcade</h2>
-      <p>A 1983 cabinet full of small games about getting a business found on Google Maps. Yes, really.</p>
-      <p class="soon">Coming soon</p>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <p class="small">Bigleg’s Balcony. Artwork belongs to the artists who made it.</p>
-</footer>
+<div id="caption" aria-live="polite"><p></p><div></div></div>
+<div id="tip" aria-hidden="true"></div>
+<div id="osWrap"></div>
+<div id="loading">A bedroom, late at night&hellip;</div>
+<noscript><style>#gl,#bar,#loading{display:none!important}body{overflow:auto!important}#menu{display:block!important;position:static!important;margin:110px auto!important}</style></noscript>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>
