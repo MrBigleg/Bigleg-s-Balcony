@@ -2,6 +2,8 @@
 
 The homepage at biglegsbalcony.art: a bedroom late one night in 1990. The computer, the corkboard and the things in the room lead to every Bigleg site.
 
+How all the sites fit together, with diagrams: [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md).
+
 No build step. Run it with `cd site && python3 -m http.server`, then open http://localhost:8000. It won't work by double-clicking the file.
 
 ## Add, change or remove a site
@@ -9,6 +11,7 @@ No build step. Run it with `cd site && python3 -m http.server`, then open http:/
 Edit the list in `site/index.html`. That's the only place. The computer, corkboard, objects, printer and "All the sites" menu all read it, and it's what search engines and devices without 3D see. The comment above the list explains each setting.
 
 - The first six sites get a poster on the corkboard, in list order. The computer pages through any number.
+- A site with a link is open. For "coming soon", put its name in `<b>` instead of `<a href>`.
 - Objects that can hold links: `board`, `disks`, `post`, `printer`, `shelf`, `window`.
 
 ## Where things are
@@ -24,11 +27,25 @@ Edit the list in `site/index.html`. That's the only place. The computer, corkboa
 
 The room comes from Shareware, 1990 in `Agent-Gabriel/craigburton.info`. Its Blender script and full-size lighting images are there. The copies here are compressed from about 33 MB to 6 MB.
 
+```mermaid
+flowchart LR
+  list["Site list<br/>index.html"] --> sites["sites.js"]
+  sites --> main["main.js<br/>room, camera, captions"]
+  sites --> os["os.js<br/>computer"]
+  sites --> decals["decals.js<br/>posters"]
+  baked["baked/<br/>shapes and lighting"] --> main
+  os --> main
+  decals --> main
+  printer["printer.js"] --> main
+```
+
 Useful addresses: `?view=board` starts at an object, `?os=1` starts on the computer, `?t=9` freezes time for screenshots. Test the BASIC program with `node tools/basic_test.mjs`.
 
 ## Deploy
 
-`npx wrangler deploy` for the site, `npx wrangler deploy -c redirect/wrangler.jsonc` for the forwarding. The Cloudflare account is pinned in both.
+`npx wrangler deploy` for the site, `npx wrangler deploy -c redirect/wrangler.jsonc` for the forwarding. The Cloudflare account is pinned in both. Merging to `main` doesn't deploy, so deploy after you merge.
+
+When a site opens, moves or changes object, update `docs/ECOSYSTEM.md` too.
 
 ## Credits
 
