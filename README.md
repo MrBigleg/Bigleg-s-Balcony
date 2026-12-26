@@ -4,6 +4,8 @@ The homepage at biglegsbalcony.art: a bedroom late one night in 1990. The comput
 
 How all the sites fit together, with diagrams: [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md).
 
+The [room reference gallery](docs/room-reference/README.md) shows the desk, decks, artwork and original phone layout.
+
 No build step. Run it with `cd site && python3 -m http.server`, then open http://localhost:8000. It won't work by double-clicking the file.
 
 Choose **Artwork** or press **9** to visit the 1210s. Tap a sleeve or choose **Browse sleeves** to open the gallery. Use the arrows to move between covers. For a direct preview, open [the decks](http://localhost:8000/?view=decks) or [the computer](http://localhost:8000/?os=1). The phone layout keeps the computer upright and shows one program at a time in portrait.
