@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "biglegsbalcony-redirect",
+  "account_id": "9e8de39223f7c1fa6b7f292dc7a19b2c",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "biglegsbalcony.com", "custom_domain": true },
+    { "pattern": "www.biglegsbalcony.com", "custom_domain": true },
+    { "pattern": "www.biglegsbalcony.art", "custom_domain": true }
+  ]
+}

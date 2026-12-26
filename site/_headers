@@ -1,0 +1,6 @@
+# Keep any workers.dev address out of Google. The real domain is unaffected.
+https://:project.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  X-Content-Type-Options: nosniff

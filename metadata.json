@@ -1,8 +1,0 @@
-{
-  "name": "Bigleg's Balcony",
-  "description": "Thailand's street art directory. Artist-submitted. Culturally documented.",
-  "requestFramePermissions": [
-    "camera",
-    "geolocation"
-  ]
-}
