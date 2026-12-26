@@ -71,6 +71,20 @@ button:hover,.go:hover{background:rgba(75,55,28,.9)}
 }
 
 #artBtn[hidden],.using #artBtn,.plain #artBtn,#pocket{display:none}
+/* Keep the caption readable over the lamp's reflection on the desk. */
+#caption[data-view=decks]::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-32px;transform:translateX(-50%);width:100vw;height:calc(100% + 76px);background:linear-gradient(transparent,rgba(13,8,4,.58) 42%,rgba(13,8,4,.75));pointer-events:none}
+/* Keep all three actions within reach under the turntables. */
+@media(max-width:700px) and (orientation:portrait){
+  #caption[data-view=decks] div{display:grid;grid-template-columns:1fr 1fr;overflow:visible;padding:0}
+  #caption[data-view=decks] .go{grid-column:1/-1;grid-row:1}
+  #caption[data-view=decks] button{padding:8px 4px;font-size:15px}
+  #caption[data-view=decks] p{font-size:16px;margin-bottom:8px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #caption[data-view=decks]{bottom:8px}
+  #caption[data-view=decks] p{display:none}
+  body:has(#caption[data-view=decks]) #bar{left:auto;top:10px;right:10px;flex-direction:column}
+}
 @media(max-width:480px){
   #bar button{padding-inline:10px;font-size:15px}
   #hud p{max-width:32ch}

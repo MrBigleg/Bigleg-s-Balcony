@@ -209,7 +209,7 @@ function goView(name, dur = 1.7) { if (name === 'wide' || !views[name]) name = h
 const CAPTIONS = {
   printer: 'Nine pins and a lot of noise. It will print you a list of everything.',
   board: 'Six pins. The rest are on the computer.',
-  decks: 'Two 1210s and a stack of illustrated sleeves.',
+  decks: 'Tap a sleeve for the artwork or the TV for Danceoff.',
   shelf: 'The radio is usually DJ Junk. The rest is reading and watching.',
   disks: 'Programs, mostly. Every label is in the same felt-tip.',
   post: 'Photos of walls, and some work for local shops.',
@@ -219,6 +219,7 @@ const CAPTIONS = {
 const PRINTS = { sprite: 'Your sprite, nine pins at a time.', listing: 'Your listing, line by line.', label: 'A label for tomorrow\u2019s post.', sites: 'The whole list, on paper.' };
 function showCaption(name) {
   const el = $('caption'), j = printer && printer.job, t = name === 'printer' && j ? PRINTS[j.kind] || CAPTIONS.printer : CAPTIONS[name];
+  el.dataset.view = name || '';
   el.classList.toggle('on', !!t);
   el.inert = !t;
   if (!t) return;
@@ -242,10 +243,10 @@ async function boot() {
   feedLen = meta.anch.printer.feed_len;
   for (const [k, v] of Object.entries(meta.views)) views[k] = { pos: B(v.pos), tgt: B(v.tgt), fov: v.fov };
   views.wide.pos.set(.26, 1.46, 1.55);
-  views.wide.tgt.x = -.11;
-  views.wide.fov = 48;
+  views.wide.tgt.x = -.19;
+  views.wide.fov = 50;
   views.phone = { pos: B([0.15, -1.2, 1.45]), tgt: B([-0.05, 1.4, 1.02]), fov: 58 };
-  views.decks = { pos: B([-0.20, 0.58, 1.60]), tgt: B([-1.21, 0.69, 0.87]), fov: 51 };
+  views.decks = { pos: B([-0.20, 0.58, 1.60]), tgt: B([-1.21, 0.69, 0.96]), fov: 57 };
   meta.hot.push(...[0.36, 0.7, 1.04].map(y => ({ name: 'decks', view: 'decks', pos: [-1.21, y, 0.84], r: 0.25 })));
   const r = meta.room; U.uBMin.value.set(r[0], r[2], -r[4]); U.uBMax.value.set(r[3], r[5], -r[1]); U.uProbe.value.copy(B(meta.probe));
   U.uFlatZ.value = -(meta.anch.screen.c[1]) ;
@@ -254,7 +255,8 @@ async function boot() {
   const st = new THREE.CanvasTexture(os.canvas); st.flipY = false; st.colorSpace = THREE.NoColorSpace; st.generateMipmaps = true; st.minFilter = THREE.LinearMipmapLinearFilter; st.magFilter = THREE.LinearFilter; st.anisotropy = 8; U.tScreen.value = st;
   const dc = drawDecals(meta); const at = new THREE.CanvasTexture(dc.canvas); at.flipY = false; at.colorSpace = THREE.NoColorSpace; at.anisotropy = 8; at.generateMipmaps = true; at.minFilter = THREE.LinearMipmapLinearFilter; U.tAtlas.value = at;
   if (document.fonts) Promise.all(['24px Caveat', 'bold 24px Caveat', '24px "Permanent Marker"', '24px "Special Elite"', '24px "Archivo Narrow"', 'bold 24px "Archivo Narrow"'].map(f => document.fonts.load(f))).then(() => { dc.redraw(); at.needsUpdate = true; }).catch(() => {});
-  loadPosters().then(() => { dc.redraw(); at.needsUpdate = true; });
+  const posters = loadPosters();
+  posters.then(() => { dc.redraw(); at.needsUpdate = true; });
   printer = makePrinter(meta, os, A); U.tFeed.value = printer.texture;
   const groups = ['shell', 'furn', 'items', 'decals'];
   const loader = new GLTFLoader();
@@ -271,7 +273,7 @@ async function boot() {
     scene.add(root);
   });
   buildLive();
-  const sleeveAt = addDecks(scene);
+  const deckAction = addDecks(scene, loader, posters);
   $('artBtn').hidden = false;
   $('artBtn').onclick = () => { closeMenu(); $('artBtn').blur(); goView('decks'); };
   post = makePost();
@@ -287,7 +289,7 @@ async function boot() {
   if (Q.has('print') && FROZEN == null) setTimeout(() => os.print(Q.get('print')), 2500);
   $('display').appendChild(os.canvas); os.canvas.id = 'os';
   syncPocket = makePocket(os, layoutOS);
-  resize(); bindInput(sleeveAt);
+  resize(); bindInput(deckAction);
   $('loading').classList.add('off');
   requestAnimationFrame(frame);
   window.__ready = true;
@@ -392,19 +394,19 @@ function posterAt(x, y) {
     const i = PINS.findIndex(n => { const [a, b, w, k] = meta.decals[n].rect; return u >= a && v >= b && u <= a + w && v <= b + k; }); if (i >= 0 && SITES[i]) return SITES[i]; }
   return null;
 }
-function bindInput(sleeveAt) {
-  function coverAt(e) {
-    if (state.mode !== 'close' || state.view !== 'decks') return null;
+function bindInput(deckAction) {
+  function actionAt(e) {
+    if (state.mode !== 'room' && !(state.mode === 'close' && state.view === 'decks')) return null;
     ray.setFromCamera(rayAt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
-    return sleeveAt(ray);
+    return deckAction(ray, state.mode === 'room');
   }
   const TIPS = { screen: 'All the sites', decks: 'The 1210s · Artwork', printer: 'The printer', board: 'The corkboard', shelf: 'The radio', disks: 'The disks', post: 'The post', window: 'Out of the window' };
   addEventListener('resize', resize);
   addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; cam.px = (e.clientX / innerWidth - 0.5) * 2; cam.py = (e.clientY / innerHeight - 0.5) * 2;
-    if (coverAt(e)) { gl.style.cursor = 'pointer'; $('tip').classList.remove('on'); return; }
+    if (actionAt(e)) { gl.style.cursor = 'pointer'; $('tip').classList.remove('on'); return; }
     if (state.mode === 'room' || state.mode === 'close') { hover = hotAt(e.clientX, e.clientY); if (hover && hover.view === state.view) hover = null; const pin = posterAt(e.clientX, e.clientY); gl.style.cursor = hover || pin && pin.url ? 'pointer' : 'default'; const tip = $('tip'); if ((hover || pin) && e.pointerType !== 'touch') { const one = hover ? sitesIn(hover.name) : []; tip.textContent = pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : ''); tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); } });
   gl.addEventListener('pointerdown', e => { if (state.mode === 'flyin') return; const hs = hotAt(e.clientX, e.clientY); $('tip').classList.remove('on'); closeMenu();
-    const openCover = coverAt(e); if (openCover) { openCover(); return; }
+    const action = actionAt(e); if (action) { action(); return; }
     if (hs?.view === 'decks' && state.view === 'decks') { $('sleeves').showModal(); return; }
     const pin = posterAt(e.clientX, e.clientY); if (pin) { go(pin); return; }
     if (hs && hs.name === 'screen') { enterOS(); return; }
@@ -484,7 +486,7 @@ function frame(now) {
   camera.position.copy(cam.pos).addScaledVector(right, cam.par.x).addScaledVector(up, cam.par.y).addScaledVector(fwd, cam.par.z);
   camera.fov = cam.fov * (innerWidth / innerHeight < 1.2 && !inOS && !flying ? 1.0 : 1); camera.lookAt(cam.tgt.clone().addScaledVector(right, cam.par.x * 0.35).addScaledVector(up, cam.par.y * 0.35)); 
   // In a close-up, lift the picture so the caption and its links sit underneath
-  const closeLift = state.view === 'decks' && innerWidth < innerHeight ? .025 : PHONE() ? .12 : .09;
+  const closeLift = state.view === 'decks' ? .025 : PHONE() ? .12 : .09;
   lift += ((state.mode === 'close' ? closeLift : 0) - lift) * (FROZEN != null || CALM ? 1 : Math.min(1, dt * 3));
   if (lift > 0.001) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * lift, innerWidth, innerHeight); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
