@@ -23,18 +23,21 @@ flowchart LR
   home --> score["Visibility Scorecard"]
   home --> salon["Siam Salon Translator"]
   home --> rim["Rank-in-Maps"]
+  home --> plugin["Rank-in-Maps Plugin (Codex/ChatGPT)"]
+  home --> hf["Local SEO LLMs (Hugging Face)"]
   home --> mbf["MapsBusinessFinder"]
   home --> ctb["CTB Digital Marketing"]
   home --> oldsite["Craig Burton, old site"]
   home --> blog["The blog"]
   home --> video["The videos"]
 
+  home -.-> chrome["Rank-in-Maps for Chrome (soon)"]
   home -.-> walls["The Walls (GitHub)"]
   home -.-> arcade["The Arcade (GitHub)"]
   home -.-> titan["Project Titan (GitHub)"]
 ```
 
-Solid lines are live apps/sites. Dotted lines link to public GitHub repos with disclaimers until their live sites are up.
+Solid lines are live apps/sites. Dotted lines are coming soon or link to public GitHub repos with disclaimers until their live sites are up.
 
 ## What's where in the room
 
@@ -45,11 +48,11 @@ flowchart LR
   list --> menu["All the sites button: every site"]
   list --> print["Printer: every site, on paper"]
   list --> board["Corkboard: the first six"]
-  list --> disks["Floppy disks: AI apps, WebMCP, Titan, Arcade"]
+  list --> disks["Floppy disks: AI apps, plugins, HF LLMs, WebMCP, Titan, Arcade"]
   list --> shelf["Shelf: Danceoff, Awesome WebMCP, blog, videos"]
   list --> decks["Pink TV above the 1210s: Danceoff"]
   list --> window["Window: Tower, OpenCities"]
-  list --> post["Post: The Walls, Rank-in-Maps, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site"]
+  list --> post["Post: The Walls, Rank-in-Maps, plugins, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site"]
 ```
 
 Change the list and the whole room follows. The [README](../README.md) says how.
@@ -64,6 +67,9 @@ Change the list and the whole room follows. The [README](../README.md) says how.
 | The Arcade | Small 1983 games about Google Maps | GitHub fallback | [rank-in-maps-seo-arcade](https://github.com/MrBigleg/rank-in-maps-seo-arcade) (planned: arcade.biglegsbalcony.art) |
 | ThaiGuide AI | Plan a Thailand trip with an AI guide | Open | [Cloud Run](https://thaiguide-ai-273976412347.us-west1.run.app/) |
 | Rank-in-Maps | Getting local businesses found | Open | [rank-in-maps.com](https://www.rank-in-maps.com/) |
+| Rank-in-Maps Plugin | Live ChatGPT & Codex plugin for local SEO + Second Brain | Open | [Plugins Directory](https://chatgpt.com/plugins/plugin_asdk_app_6adec0a6be18819192bc2a7f02b81ea9) · [GitHub](https://github.com/MrBigleg/rank-in-maps-plugin) · [connect.md](https://www.rank-in-maps.com/connect.md) |
+| Rank-in-Maps for Chrome | Cited local SEO & Mini G browser extension | Coming soon | Chrome Web Store pending |
+| Local SEO LLMs (HF) | Open-weight Local SEO models (4B GGUF & 1.7B WebGPU) | Open | [huggingface.co/rank-in-maps](https://huggingface.co/rank-in-maps) |
 | OpenCities | Open-source 3D map of real cities, built together | Open | [opencities.dev](https://opencities.dev/) |
 | Thai-English Writer | Google Maps descriptions in both languages | Open | [Cloud Run](https://bilingual-map-description-maker-440542662533.asia-southeast1.run.app/) |
 | OKF Builder | Turns a business website into a file AI can read | Open | [Cloud Run](https://remix-business-okf-bundle-generator-440542662533.asia-southeast1.run.app/) |
