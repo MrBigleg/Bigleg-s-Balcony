@@ -623,23 +623,25 @@ function drawWhiteboard(cv) {
   hand('MAPS SYNC: GBP + BING + APPLE + LINE', 80, 396, '700 37px "Caveat", "Chalkboard SE", sans-serif', '#232833', -0.006, 'left');
   // 4 small coloured connected nodes underneath
   const nodes = [
-    [130, 444, '#d94324', 'GBP'],
-    [300, 444, '#1d56a8', 'BING'],
-    [470, 444, '#2e2f36', 'APPLE'],
-    [640, 444, '#1f9d4c', 'LINE'],
+    [118, 444, '#d94324', 'GBP'],
+    [288, 444, '#1d56a8', 'BING'],
+    [468, 444, '#2e2f36', 'APPLE'],
+    [654, 444, '#1f9d4c', 'LINE'],
   ];
-  ctx.strokeStyle = '#8b8f98';
+  ctx.strokeStyle = '#9aa0a8';
   ctx.lineWidth = 3;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.moveTo(nodes[0][0], nodes[0][1]);
-  ctx.lineTo(nodes[3][0], nodes[3][1]);
-  ctx.stroke();
+  ctx.setLineDash([7, 6]);
+  for (let i = 0; i < nodes.length - 1; i++) {
+    ctx.beginPath();
+    ctx.moveTo(nodes[i][0] + 82, nodes[i][1]);
+    ctx.lineTo(nodes[i + 1][0] - 18, nodes[i + 1][1]);
+    ctx.stroke();
+  }
   ctx.setLineDash([]);
   for (const [nx, ny, col, lbl] of nodes) {
     ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.arc(nx, ny, 10, 0, Math.PI * 2);
+    ctx.arc(nx, ny, 9, 0, Math.PI * 2);
     ctx.fill();
     hand(lbl, nx + 18, ny + 1, '700 20px monospace', col, 0);
   }
@@ -1082,11 +1084,11 @@ export function addRightWall(scene, { go, SITES }) {
   const badgeX = -0.25, badgeY = 0.87;
   wBox(badgeX, badgeY, 0.009, 0.16, 0.13, 0.014, 0x1d1a1f);
   wBox(badgeX, badgeY, 0.016, 0.145, 0.115, 0.004, 0x302924);
-  // Pin head dome + tapered tip + ivory ring + brass collar
+  // Pin head dome + tapered tip + ivory ring + brass collar (proud of sphere front at z=0.057)
   wSphere(badgeX, badgeY + 0.026, 0.030, 0.027, 0xd94324);
   wCone(badgeX, badgeY - 0.008, 0.030, 0.024, 0.048, 0xd94324, 18, Math.PI, 0);
-  wCyl(badgeX, badgeY + 0.026, 0.048, 0.012, 0.012, 0.012, 0xf6ebd4, 18, Math.PI / 2, 0, 0);
-  wCyl(badgeX, badgeY + 0.026, 0.045, 0.0155, 0.0155, 0.008, 0xd4a44e, 18, Math.PI / 2, 0, 0);
+  wCyl(badgeX, badgeY + 0.026, 0.057, 0.011, 0.011, 0.008, 0xf6ebd4, 18, Math.PI / 2, 0, 0);
+  wCyl(badgeX, badgeY + 0.026, 0.053, 0.015, 0.015, 0.008, 0xd4a44e, 18, Math.PI / 2, 0, 0);
   // Brass plaque underneath pin
   const plaque = makeCanvas(256, 72);
   drawPinPlaque(plaque.cv);
@@ -1189,8 +1191,8 @@ export function addRightWall(scene, { go, SITES }) {
   // Control panel protruding shelf (flat under-carriage recessed below the angled deck)
   box(0, 0.84, 0.11, cabW, 0.09, 0.30, navy);
   box(0, 0.80, 0.18, cabW - 0.02, 0.06, 0.16, walnut);
-  // Upper screen housing (recessed CRT cavity)
-  box(0, 1.22, -0.06, cabW - 0.03, 0.58, 0.30, blackMetal);
+  // Upper screen housing recessed behind the slanted CRT so it never clips the top edge
+  box(0, 1.22, -0.105, cabW - 0.03, 0.58, 0.21, blackMetal);
   // Side wing cheeks framing the screen and marquee
   for (const side of [-1, 1]) {
     const sx = side * (cabW / 2 - 0.012);
@@ -1288,11 +1290,11 @@ export function addRightWall(scene, { go, SITES }) {
 
   // Slanted CRT bezel & animated glowing attract screen
   const screenGroup = new THREE.Group();
-  screenGroup.position.set(0, 1.22, 0.088);
+  screenGroup.position.set(0, 1.22, 0.095);
   screenGroup.rotation.x = -0.22;
   arcade.add(screenGroup);
   // Bezel surround
-  box(0, 1.22, 0.085, cabW - 0.05, 0.42, 0.022, 0x111218, -0.22, 0, 0);
+  box(0, 1.22, 0.090, cabW - 0.05, 0.42, 0.022, 0x111218, -0.22, 0, 0);
   const crtCanvas = makeCanvas(512, 384);
   drawArcadeScreen(crtCanvas.cv, 9);
   const crtTex = makeTexture(crtCanvas.cv, { mip: false });
@@ -1375,14 +1377,12 @@ export function addRightWall(scene, { go, SITES }) {
       run: () => { const s = resolveArcade(); if (go && s) go(s); },
     },
   ];
-  const hitMeshes = hitEntries.map(e => e.mesh);
-
   let lastDrawT = -1;
 
   return {
     views: {
-      walls: { pos: new THREE.Vector3(0.45, 1.42, 0.25), tgt: new THREE.Vector3(1.56, 1.42, 0.25), fov: 50 },
-      arcade: { pos: new THREE.Vector3(0.88, 1.18, 0.08), tgt: new THREE.Vector3(1.24, 1.02, 1.36), fov: 52 },
+      walls: { pos: new THREE.Vector3(-0.08, 1.36, 0.25), tgt: new THREE.Vector3(1.56, 1.36, 0.25), fov: 52 },
+      arcade: { pos: new THREE.Vector3(0.76, 1.22, -0.22), tgt: new THREE.Vector3(1.24, 1.08, 1.38), fov: 56 },
     },
     hotspots: [
       {
@@ -1405,8 +1405,10 @@ export function addRightWall(scene, { go, SITES }) {
       },
     ],
     hitTest(ray, mode, view) {
-      if (mode !== 'room' && !(mode === 'close' && (view === 'walls' || view === 'arcade'))) return null;
-      const hit = ray.intersectObjects(hitMeshes, false)[0];
+      if (mode !== 'close') return null;
+      const allowed = view === 'walls' ? [graffitiHit, wbHit] : view === 'arcade' ? [arcadeHit] : null;
+      if (!allowed) return null;
+      const hit = ray.intersectObjects(allowed, false)[0];
       if (!hit) return null;
       const entry = hitEntries.find(e => e.mesh === hit.object);
       return entry ? { tip: entry.tip(), run: entry.run } : null;
