@@ -28,10 +28,11 @@ button:hover,.go:hover{background:rgba(75,55,28,.9)}
 #sites{list-style:none;margin:0;padding:0}
 #sites li{padding:14px 0;border-top:1px solid rgba(239,230,207,.18)}
 #sites li:first-child{border:0}
-#sites a,#sites b{font-weight:400;font-size:20px}
-#sites a{color:var(--amber);text-underline-offset:4px;display:inline-block;padding-block:4px}
+#sites>li>a,#sites b{font-weight:400;font-size:20px}
+#sites>li>a{color:var(--amber);text-underline-offset:4px;display:inline-block;padding-block:4px}
 #sites b::after{content:"  coming soon";white-space:pre;font-size:15px;font-style:italic;color:var(--dim)}
 #sites p{margin:2px 0 0;font-size:16px;color:var(--dim)}
+#sites p a{color:var(--cream);text-underline-offset:3px}
 
 #caption{position:fixed;left:50%;bottom:30px;transform:translate(-50%,8px);width:min(640px,90vw);text-align:center;opacity:0;visibility:hidden;transition:opacity .5s,transform .5s,visibility .5s}
 #caption.on{opacity:1;visibility:visible;transform:translate(-50%,0)}

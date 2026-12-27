@@ -15,6 +15,7 @@ flowchart LR
   home --> opencities["OpenCities"]
   home --> dance["Bigleg's Danceoff"]
   home --> agent["AgentPress"]
+  home --> webmcp["Awesome WebMCP"]
   home --> thai["ThaiGuide AI"]
   home --> writer["Thai-English Writer"]
   home --> okf["OKF Builder"]
@@ -24,14 +25,16 @@ flowchart LR
   home --> rim["Rank-in-Maps"]
   home --> mbf["MapsBusinessFinder"]
   home --> ctb["CTB Digital Marketing"]
+  home --> oldsite["Craig Burton, old site"]
   home --> blog["The blog"]
   home --> video["The videos"]
 
-  home -.-> walls["The Walls"]
-  home -.-> arcade["The Arcade"]
+  home -.-> walls["The Walls (GitHub)"]
+  home -.-> arcade["The Arcade (GitHub)"]
+  home -.-> titan["Project Titan (GitHub)"]
 ```
 
-Solid lines are open. Dotted lines say "coming soon".
+Solid lines are live apps/sites. Dotted lines link to public GitHub repos with disclaimers until their live sites are up.
 
 ## What's where in the room
 
@@ -42,11 +45,11 @@ flowchart LR
   list --> menu["All the sites button: every site"]
   list --> print["Printer: every site, on paper"]
   list --> board["Corkboard: the first six"]
-  list --> disks["Floppy disks: AI apps and The Arcade"]
-  list --> shelf["Shelf: Danceoff, blog, videos"]
+  list --> disks["Floppy disks: AI apps, WebMCP, Titan, Arcade"]
+  list --> shelf["Shelf: Danceoff, Awesome WebMCP, blog, videos"]
   list --> decks["Pink TV above the 1210s: Danceoff"]
   list --> window["Window: Tower, OpenCities"]
-  list --> post["Post: The Walls, Rank-in-Maps,<br/>Visibility Scorecard, MapsBusinessFinder, CTB"]
+  list --> post["Post: The Walls, Rank-in-Maps, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site"]
 ```
 
 Change the list and the whole room follows. The [README](../README.md) says how.
@@ -55,32 +58,33 @@ Change the list and the whole room follows. The [README](../README.md) says how.
 
 | Site | What it is | State | Address |
 |---|---|---|---|
-| Biglegs Tower | A 3D city where every artist gets a tower | Open | [chatgpt.site](https://biglegs-balcony.bigleg.chatgpt.site/), moving to tower.biglegsbalcony.art |
+| Biglegs Tower | A 3D city where every artist gets a tower | Open (old URL) | [chatgpt.site](https://biglegs-balcony.bigleg.chatgpt.site/), moving to tower.biglegsbalcony.art |
 | Bigleg's Danceoff | Breakdancing rhythm game, music by DJ Junk | Open | [danceoff.biglegsbalcony.art](https://danceoff.biglegsbalcony.art/) |
-| The Walls | Street art across Thailand | Coming soon | Planned: walls.biglegsbalcony.art |
-| The Arcade | Small 1983 games about Google Maps | Coming soon | Planned: arcade.biglegsbalcony.art |
+| The Walls | Street art across Thailand | GitHub fallback | [BiglegsBalcony](https://github.com/MrBigleg/BiglegsBalcony) & [planner](https://github.com/MrBigleg/Thailand-graffiti-planner) (planned: walls.biglegsbalcony.art) |
+| The Arcade | Small 1983 games about Google Maps | GitHub fallback | [rank-in-maps-seo-arcade](https://github.com/MrBigleg/rank-in-maps-seo-arcade) (planned: arcade.biglegsbalcony.art) |
 | ThaiGuide AI | Plan a Thailand trip with an AI guide | Open | [Cloud Run](https://thaiguide-ai-273976412347.us-west1.run.app/) |
 | Rank-in-Maps | Getting local businesses found | Open | [rank-in-maps.com](https://www.rank-in-maps.com/) |
 | OpenCities | Open-source 3D map of real cities, built together | Open | [opencities.dev](https://opencities.dev/) |
 | Thai-English Writer | Google Maps descriptions in both languages | Open | [Cloud Run](https://bilingual-map-description-maker-440542662533.asia-southeast1.run.app/) |
 | OKF Builder | Turns a business website into a file AI can read | Open | [Cloud Run](https://remix-business-okf-bundle-generator-440542662533.asia-southeast1.run.app/) |
-| AgentPress | Lets ChatGPT work inside WordPress (WebMCP hackathon) | Open | [chatgpt.site](https://agentpress-webmcp.bigleg.chatgpt.site/) |
-| Cymbal tyre shop | Demo shop run by AI agents | Open | [Cloud Run](https://cymbal-storefront-r6vqjlotga-uc.a.run.app/) |
+| AgentPress | Lets ChatGPT work inside WordPress (WebMCP hackathon) | Open | [chatgpt.site](https://agentpress-webmcp.bigleg.chatgpt.site/) & [GitHub](https://github.com/MrBigleg/AgentPress) |
+| Awesome WebMCP | Curated directory of WebMCP tools and demos | Open (GitHub) | [awesome-webmcp](https://github.com/MrBigleg/awesome-webmcp) |
+| Cymbal tyre shop | Demo shop run by AI agents | Open | [Cloud Run](https://cymbal-storefront-r6vqjlotga-uc.a.run.app/) & [GitHub](https://github.com/MrBigleg/cymbal-agentic-suite) |
+| Project Titan | Two-agent tyre inventory & concierge prototype | GitHub fallback | [Website A](https://github.com/Agent-Gabriel/Titan-Inventory-Agent-Website-A) & [Website B](https://github.com/MrBigleg/Concierge-Agent-website-B) |
 | Visibility Scorecard | Multi-location visibility scorecard for local businesses | Open | [Cloud Run](https://ctb-visibility-scorecard-v4-z2lvugnp7q-uw.a.run.app/) |
 | Siam Salon Translator | Real-time English & Thai hair salon translator | Open | [Cloud Run](https://two-way-live-english-thai-salon-translator-xuxanjplxq-uw.a.run.app/) |
 | MapsBusinessFinder | A free page for a menu or price list | Open | [mapsbusinessfinder.com](https://mapsbusinessfinder.com) |
 | CTB Digital Marketing | The day job | Open | [ctbmarketing.com](https://www.ctbmarketing.com/) |
+| Craig Burton (old site) | Older personal local SEO site | Open (old URL) | [craigburton.info](https://craigburton.info/) |
 | The blog | AI, Google Maps and local business | Open | [ctbmarketing.com/blog](https://www.ctbmarketing.com/blog) |
 | The videos | Demos and how-tos | Open | [YouTube](https://www.youtube.com/@CraigBurton-cTb) |
 
 ## Next
 
-- Move Tower to tower.biglegsbalcony.art, then update its link in the list.
-- The Walls: replace the stand-in photos before it opens.
-- The Arcade: put the games online.
-- Add Project Titan once its Cloud Run URL is retrieved from GCP project `gen-lang-client-0360231069`.
+- Move Tower from its old chatgpt.site URL to tower.biglegsbalcony.art.
+- The Walls: replace stand-in photos and deploy to walls.biglegsbalcony.art.
+- The Arcade: deploy to arcade.biglegsbalcony.art.
+- Project Titan: swap GitHub fallback to the live Cloud Run URL once retrieved from `gen-lang-client-0360231069`.
 - Clean up duplicate Cloud Run deploys (`thaiguide-ai-itinerary-planner`, second `business-okf-bundle-generator`) and fix the default `<title>` (`My Google AI Studio App`) on Thai-English Writer.
 - Check Gemini spending limits on the live Cloud Run apps.
 - Go through the room object by object and decide what each one should do.
-
-craigburton.info is separate, and may move in later.
