@@ -8,7 +8,7 @@ The [room reference gallery](docs/room-reference/README.md) shows the desk, deck
 
 No build step. Run it with `cd site && python3 -m http.server`, then open http://localhost:8000. It won't work by double-clicking the file.
 
-Choose **Artwork** or press **9** to visit the 1210s. Tap a sleeve or choose **Browse sleeves** to open the gallery. Use the arrows to move between covers. For a direct preview, open [the decks](http://localhost:8000/?view=decks) or [the computer](http://localhost:8000/?os=1). The phone layout keeps the computer upright and shows one program at a time in portrait.
+Choose **Artwork** or press **9** to visit the 1210s, drag anywhere in the room to swivel 360° across all four walls, or use the bottom station bar to jump straight to any object. Pinch (or scroll) to zoom in or out, and tap empty space in the room to briefly highlight clickable objects. In any close-up view, swipe left/right (or use **‹ / ›** or the Left/Right arrow keys) to glide between stations, and swipe down or press **Escape** to return to the room. Tap a sleeve or choose **Browse sleeves** to open the gallery. For a direct preview, open [the decks](http://localhost:8000/?view=decks), [the right wall](http://localhost:8000/?view=walls), [the arcade](http://localhost:8000/?view=arcade), [the map wall](http://localhost:8000/?view=mapwall), [the reel-to-reel](http://localhost:8000/?view=reel), or [the computer](http://localhost:8000/?os=1). The phone layout keeps the computer upright and shows one program at a time in portrait.
 
 The pink TV above the decks opens Danceoff. Its screen, the corkboard and the computer use a still captured in the Danceoff repository at Junk Records. The TV adds no audio. Turn a phone sideways for the wider room view.
 
@@ -25,7 +25,8 @@ Edit the list in `site/index.html`. That's the only place. The computer, corkboa
 | Path | What it is |
 |---|---|
 | `site/index.html`, `site/room.css` | The page, the list of sites, the buttons and menu |
-| `site/src/main.js` | The 3D room, camera and clicking. Captions are in `CAPTIONS` |
+| `site/src/main.js` | The 3D room, 360° swivel-chair camera, touch/swipe/pinch navigation, `#roomNav`, and wall registration (`registerWall`). Captions are in `CAPTIONS` |
+| `site/src/rightwall.js`, `site/src/backwall.js` | Optional dynamically loaded right-wall (graffiti, whiteboard, 1983 arcade cabinet) and back-wall (Sony TC-755 reel-to-reel, collector shelf, map pinboard) modules |
 | `site/src/os.js` | The computer and its programs. `apps.sites` is the list |
 | `site/src/pocket.js` | Portrait program buttons and site directory |
 | `site/src/decks.js`, `site/src/sleeves.js` | Record console, mixer and sleeve illustrations |
