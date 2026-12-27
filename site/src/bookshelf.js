@@ -287,6 +287,41 @@ export const BOOKS = [
   },
 ];
 
+// Visual spine appearances for the 3D bookshelf (decoupled from the credentials viewer).
+export const SHELF_SPINES = {
+  // Lower shelf (eye level)
+  'spine':     { title: 'Dead Men', author: 'Stephen Leather', color: 'e4dfd2' },
+  'spine.001': { title: 'The Drop', author: 'Michael Connelly', color: '9c2422' },
+  'spine.002': { title: 'Vulcan 607', author: 'Rowland White', color: '2e343c' },
+  'spine.003': { title: 'Michelin Guide: Bangkok', author: 'Michelin', color: 'b41e26' },
+  'spine.004': { title: 'Ecstasy', author: 'Irvine Welsh', color: 'dfc024' },
+  'spine.005': { title: 'A Short History of Nearly Everything', author: 'Bill Bryson', color: 'd2d6cc' },
+  'spine.006': { title: 'Tao Te Ching', author: 'Lao Tzu', color: 'c8b48a' },
+  'spine.007': { title: 'Fluke', author: 'James Herbert', color: '232830' },
+  'spine.008': { title: 'Scary Smart', author: 'Mo Gawdat', color: '1b4d6b' },
+  'spine.009': { title: 'Not a Lot of People Know That!', author: 'Michael Caine', color: '8a2626' },
+  'spine.010': { title: 'Sapiens', author: 'Yuval Noah Harari', color: 'e6dcc6' },
+  'spine.011': { title: 'The Art of Deception', author: 'Kevin Mitnick', color: '1c1e24' },
+  'spine.012': { title: 'Mr Nice', author: 'Howard Marks', color: 'e2dacc' },
+  'spine.013': { title: 'Trainspotting', author: 'Irvine Welsh', color: '1b1b1e' },
+  'spine.014': { title: 'Glue', author: 'Irvine Welsh', color: 'dc8634' },
+  'spine.015': { title: 'Reading and Writing Thai', author: 'S. Burusphat', color: '2b6b48' },
+  'spine.016': { title: 'Goodfellas', author: 'Nicholas Pileggi', color: '26262a' },
+  // Upper shelf
+  'spine.017': { title: 'Porno', author: 'Irvine Welsh', color: 'd9a4a1' },
+  'spine.018': { title: 'The Bedroom Secrets of the Master Chefs', author: 'Irvine Welsh', color: '1f3b6e' },
+  'spine.019': { title: 'The Acid House', author: 'Irvine Welsh', color: 'cbd2c6' },
+  'spine.020': { title: 'The Beatles: Tune In', author: 'Mark Lewisohn', color: '18181c' },
+  'spine.021': { title: 'Blessed', author: 'George Best', color: '9ea4aa' },
+  'spine.022': { title: 'The Kite Runner', author: 'Khaled Hosseini', color: '3d3528' },
+  'spine.023': { title: 'Vernon God Little', author: 'DBC Pierre', color: '8e302c' },
+  'spine.024': { title: 'Tales of the City', author: 'Armistead Maupin', color: '1b2130' },
+  'spine.025': { title: 'The Shaft', author: 'Alex Graham', color: '222840' },
+  'spine.026': { title: 'The Girl Who Walked Off the Moon', author: 'Carlo Ortu', color: 'dde4ec' },
+  'spine.027': { title: 'Maybe the Moon', author: 'Armistead Maupin', color: '1b284c' },
+  'spine.028': { title: 'Digital Fortress', author: 'Dan Brown', color: '3c628a' },
+};
+
 export const BOOKS_BY_SPINE = Object.fromEntries(BOOKS.map(b => [b.spine, b]));
 
 const PLATFORM_LABEL = { credly: 'CREDLY', accredible: 'ACCREDIBLE', gdev: 'GOOGLE DEV' };

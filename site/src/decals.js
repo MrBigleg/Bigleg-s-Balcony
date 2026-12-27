@@ -1,7 +1,7 @@
 // Every label, form and spine in the room is drawn here into one atlas (layout comes from the Blender script).
 import { LEVELS } from './os.js';
 import { SITES } from './sites.js';
-import { BOOKS_BY_SPINE } from './bookshelf.js';
+import { SHELF_SPINES } from './bookshelf.js';
 const HAND = '"Caveat", "Bradley Hand", cursive', FELT = '"Permanent Marker", "Marker Felt", fantasy', TYPE = '"Special Elite", "Courier New", monospace', SANS = '"Archivo Narrow", "Arial Narrow", Arial, sans-serif';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function handText(c, l, x, y) { // draw char by char with a little wobble so the same letter never repeats exactly
@@ -18,19 +18,20 @@ function scuff(c, w, h, n, col = 'rgba(255,255,255,0.08)') { c.strokeStyle = col
 
 const K = {
   spine(c, w, h, d, name) {
-    const book = BOOKS_BY_SPINE[name];
+    const book = SHELF_SPINES[name];
     const col = book ? book.color : d.color;
-    const title = book ? book.spineTitle : d.title;
-    const author = book ? book.issuer : d.author;
-    c.fillStyle = '#' + col; c.fillRect(0, 0, w, h); const light = ['c9a227', 'd8d0b8'].includes(col); const ink = light ? '#1c1a16' : '#eadfc2';
+    const title = book ? book.title : d.title;
+    const author = book ? book.author : d.author;
+    const rgb = parseInt(col, 16);
+    const lum = (0.299 * (rgb >> 16) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255)) / 255;
+    const ink = lum > 0.52 ? '#1c1a16' : '#eadfc2';
+    c.fillStyle = '#' + col; c.fillRect(0, 0, w, h);
     const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(0.18, 'rgba(255,255,255,0.08)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.4)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.fillStyle = book ? (book.accent || ink) : ink; c.globalAlpha = 0.85; c.fillRect(w * 0.12, h * 0.06, w * 0.76, book ? 3 : 2); c.fillRect(w * 0.12, h * 0.9, w * 0.76, book ? 3 : 2);
-    if (book && (book.platform === 'credly' || book.platform === 'accredible')) c.fillRect(w * 0.12, h * 0.075, w * 0.76, 1.5);
-    c.globalAlpha = 1;
+    c.fillStyle = ink; c.globalAlpha = 0.85; c.fillRect(w * 0.12, h * 0.06, w * 0.76, 2); c.fillRect(w * 0.12, h * 0.9, w * 0.76, 2); c.globalAlpha = 1;
     c.save(); c.translate(w / 2, h * 0.1); c.rotate(Math.PI / 2); c.textBaseline = 'middle'; c.fillStyle = ink;
     c.font = fitFont(c, title, h * 0.56, Math.min(w * 0.6, 34), w > 110 ? 'Georgia, serif' : SANS, 'bold'); c.fillText(title, 0, 0);
     c.font = `${Math.max(9, Math.min(w * 0.3, 16))}px ${SANS}`; c.globalAlpha = 0.8; c.fillText(author.toUpperCase().slice(0, 22), h * 0.6, 0); c.restore(); c.globalAlpha = 1;
-    c.fillStyle = book ? (book.accent || ink) : ink; c.beginPath(); c.arc(w / 2, h * 0.955, Math.min(w * 0.22, 10), 0, 7); c.fill();
+    c.fillStyle = ink; c.beginPath(); c.arc(w / 2, h * 0.955, Math.min(w * 0.22, 10), 0, 7); c.fill();
     const n = 2 + (d.wear * 7 | 0); for (let i = 0; i < n; i++) { const x = w * (0.2 + rnd() * 0.6); c.strokeStyle = `rgba(255,245,220,${0.15 + rnd() * 0.3})`; c.lineWidth = 0.6 + rnd(); c.beginPath(); c.moveTo(x, 0); for (let y = 0; y < h; y += 14) c.lineTo(x + (rnd() - 0.5) * 3, y); c.stroke(); }
     c.fillStyle = 'rgba(255,245,220,0.2)'; c.fillRect(0, 0, w, 3); c.fillRect(0, h - 4, w, 4); },
   radio(c, w, h) { c.fillStyle = '#242426'; c.fillRect(0, 0, w, h); const sp = (x0, x1) => { c.fillStyle = '#0e0e10'; for (let y = h * 0.12; y < h * 0.88; y += 7) for (let x = x0 + ((y / 7 | 0) & 1) * 3.5; x < x1; x += 7) { c.beginPath(); c.arc(x, y, 1.9, 0, 7); c.fill(); } };
