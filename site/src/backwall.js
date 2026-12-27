@@ -168,9 +168,9 @@ function makeSlottedReel(radius, tapeRadius) {
     curveSegments: 32,
   });
   const silverMat = new THREE.MeshPhongMaterial({
-    color: 0xd0d0cc,
-    specular: 0xffe4c4,
-    shininess: 95,
+    color: 0xc8c7c1,
+    specular: 0x6f675c,
+    shininess: 30,
   });
 
   const frontFlange = new THREE.Mesh(flangeGeo, silverMat);
@@ -494,10 +494,10 @@ function buildReelToReel(parent) {
 
   deck.add(mesh());
 
-  // Brushed silver faceplate plane.
+  // Brushed silver faceplate plane (satin finish so warm light never blows out).
   const faceMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(0.478, 0.474),
-    new THREE.MeshPhongMaterial({ map: faceTex, specular: 0xffe4c4, shininess: 55 })
+    new THREE.MeshPhongMaterial({ map: faceTex, specular: 0x3f3a33, shininess: 16 })
   );
   faceMesh.position.set(0, 0.275, 0.107);
   deck.add(faceMesh);
@@ -505,7 +505,7 @@ function buildReelToReel(parent) {
   // Black SONY TC-755 head cover plate.
   const coverBox = new THREE.Mesh(
     new THREE.BoxGeometry(0.245, 0.068, 0.028),
-    new THREE.MeshPhongMaterial({ map: coverTex, specular: 0x6a6a70, shininess: 40 })
+    new THREE.MeshPhongMaterial({ map: coverTex, specular: 0x45454a, shininess: 26 })
   );
   coverBox.position.set(0, 0.158, 0.123);
   deck.add(coverBox);
@@ -515,9 +515,9 @@ function buildReelToReel(parent) {
     map: vuTex,
     emissive: new THREE.Color(0xff9d2e),
     emissiveMap: vuTex,
-    emissiveIntensity: 0.78,
-    specular: 0xffe8c8,
-    shininess: 85,
+    emissiveIntensity: 0.52,
+    specular: 0x665848,
+    shininess: 35,
   });
   const needles = [];
   for (const s of [-1, 1]) {
@@ -1168,9 +1168,9 @@ function buildSconce(scene) {
   sconceLight.position.set(0, 1.95, 1.35);
   scene.add(sconceLight);
 
-  // Small local amber accent right in front of the Sony TC-755 VU meters & reels.
-  const vuLight = new THREE.PointLight(0xffa44a, 0.36, 0.9, 2.0);
-  vuLight.position.set(-0.62, 1.07, 1.16);
+  // Soft low-intensity amber accent stepped back so it warms the deck without specular glare.
+  const vuLight = new THREE.PointLight(0xffaa55, 0.14, 1.4, 2.0);
+  vuLight.position.set(-0.62, 0.96, 0.94);
   scene.add(vuLight);
 
   return { sconceLight, vuLight, shade };
@@ -1214,14 +1214,14 @@ export function addBackWall(scene, { go, SITES }) {
     { obj: paintingHit, views: ['reel'], tip: 'The videos', run: () => go(siteVideos) },
     { obj: shelfHit, views: ['reel'], tip: 'The videos', run: () => go(siteVideos) },
     { obj: mapHit, views: ['mapwall'], tip: 'OpenCities', run: () => go(siteOpenCities) },
-    { obj: plaqueHit, views: ['mapwall', 'room'], tip: 'Out to the balcony · CTB Digital Marketing', run: () => go(siteCTB) },
+    { obj: plaqueHit, views: ['mapwall'], tip: 'Out to the balcony · CTB Digital Marketing', run: () => go(siteCTB) },
   ];
 
   const allObjs = hits.map(h => h.obj);
 
   return {
     views: {
-      reel: { pos: new THREE.Vector3(-0.55, 1.32, 0.28), tgt: new THREE.Vector3(-0.58, 1.20, 1.42), fov: 48 },
+      reel: { pos: new THREE.Vector3(-0.52, 1.48, -0.28), tgt: new THREE.Vector3(-0.58, 1.46, 1.46), fov: 56 },
       mapwall: { pos: new THREE.Vector3(0.32, 1.44, 0.45), tgt: new THREE.Vector3(0.36, 1.44, 1.66), fov: 48 },
     },
     hotspots: [
@@ -1270,8 +1270,8 @@ export function addBackWall(scene, { go, SITES }) {
       }
       // Gentle warm amber VU meter glow pulse & subtle needle bounce.
       const pulse = 0.5 + 0.5 * Math.sin(t * 1.9);
-      reel.vuMat.emissiveIntensity = 0.72 + pulse * 0.16 + Math.sin(t * 5.3) * 0.04;
-      vuLight.intensity = 0.32 + pulse * 0.08;
+      reel.vuMat.emissiveIntensity = 0.48 + pulse * 0.12 + Math.sin(t * 5.3) * 0.03;
+      vuLight.intensity = 0.12 + pulse * 0.04;
       reel.needles[0].rotation.z = -0.35 + Math.sin(t * 3.1) * 0.22 + Math.sin(t * 7.7) * 0.09;
       reel.needles[1].rotation.z = -0.30 + Math.sin(t * 2.7 + 1.1) * 0.25 + Math.sin(t * 6.9 + 0.5) * 0.08;
     },
