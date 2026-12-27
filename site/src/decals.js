@@ -1,6 +1,7 @@
 // Every label, form and spine in the room is drawn here into one atlas (layout comes from the Blender script).
 import { LEVELS } from './os.js';
 import { SITES } from './sites.js';
+import { BOOKS_BY_SPINE } from './bookshelf.js';
 const HAND = '"Caveat", "Bradley Hand", cursive', FELT = '"Permanent Marker", "Marker Felt", fantasy', TYPE = '"Special Elite", "Courier New", monospace', SANS = '"Archivo Narrow", "Arial Narrow", Arial, sans-serif';
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function handText(c, l, x, y) { // draw char by char with a little wobble so the same letter never repeats exactly
@@ -16,13 +17,20 @@ function paper(c, w, h, col = '#ece6d6', age = 0.5) { c.fillStyle = col; c.fillR
 function scuff(c, w, h, n, col = 'rgba(255,255,255,0.08)') { c.strokeStyle = col; for (let i = 0; i < n; i++) { c.lineWidth = 0.5 + rnd() * 1.5; c.beginPath(); const x = rnd() * w, y = rnd() * h; c.moveTo(x, y); c.lineTo(x + (rnd() - 0.5) * w * 0.3, y + (rnd() - 0.5) * h * 0.1); c.stroke(); } }
 
 const K = {
-  spine(c, w, h, d) { c.fillStyle = '#' + d.color; c.fillRect(0, 0, w, h); const light = ['c9a227', 'd8d0b8'].includes(d.color); const ink = light ? '#1c1a16' : '#eadfc2';
+  spine(c, w, h, d, name) {
+    const book = BOOKS_BY_SPINE[name];
+    const col = book ? book.color : d.color;
+    const title = book ? book.spineTitle : d.title;
+    const author = book ? book.issuer : d.author;
+    c.fillStyle = '#' + col; c.fillRect(0, 0, w, h); const light = ['c9a227', 'd8d0b8'].includes(col); const ink = light ? '#1c1a16' : '#eadfc2';
     const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(0,0,0,0.35)'); g.addColorStop(0.18, 'rgba(255,255,255,0.08)'); g.addColorStop(0.8, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.4)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.fillStyle = ink; c.globalAlpha = 0.85; c.fillRect(w * 0.12, h * 0.06, w * 0.76, 2); c.fillRect(w * 0.12, h * 0.9, w * 0.76, 2); c.globalAlpha = 1;
+    c.fillStyle = book ? (book.accent || ink) : ink; c.globalAlpha = 0.85; c.fillRect(w * 0.12, h * 0.06, w * 0.76, book ? 3 : 2); c.fillRect(w * 0.12, h * 0.9, w * 0.76, book ? 3 : 2);
+    if (book && (book.platform === 'credly' || book.platform === 'accredible')) c.fillRect(w * 0.12, h * 0.075, w * 0.76, 1.5);
+    c.globalAlpha = 1;
     c.save(); c.translate(w / 2, h * 0.1); c.rotate(Math.PI / 2); c.textBaseline = 'middle'; c.fillStyle = ink;
-    c.font = fitFont(c, d.title, h * 0.56, Math.min(w * 0.6, 34), w > 110 ? 'Georgia, serif' : SANS, 'bold'); c.fillText(d.title, 0, 0);
-    c.font = `${Math.max(9, Math.min(w * 0.3, 16))}px ${SANS}`; c.globalAlpha = 0.8; c.fillText(d.author.toUpperCase(), h * 0.6, 0); c.restore(); c.globalAlpha = 1;
-    c.fillStyle = ink; c.beginPath(); c.arc(w / 2, h * 0.955, Math.min(w * 0.22, 10), 0, 7); c.fill();
+    c.font = fitFont(c, title, h * 0.56, Math.min(w * 0.6, 34), w > 110 ? 'Georgia, serif' : SANS, 'bold'); c.fillText(title, 0, 0);
+    c.font = `${Math.max(9, Math.min(w * 0.3, 16))}px ${SANS}`; c.globalAlpha = 0.8; c.fillText(author.toUpperCase().slice(0, 22), h * 0.6, 0); c.restore(); c.globalAlpha = 1;
+    c.fillStyle = book ? (book.accent || ink) : ink; c.beginPath(); c.arc(w / 2, h * 0.955, Math.min(w * 0.22, 10), 0, 7); c.fill();
     const n = 2 + (d.wear * 7 | 0); for (let i = 0; i < n; i++) { const x = w * (0.2 + rnd() * 0.6); c.strokeStyle = `rgba(255,245,220,${0.15 + rnd() * 0.3})`; c.lineWidth = 0.6 + rnd(); c.beginPath(); c.moveTo(x, 0); for (let y = 0; y < h; y += 14) c.lineTo(x + (rnd() - 0.5) * 3, y); c.stroke(); }
     c.fillStyle = 'rgba(255,245,220,0.2)'; c.fillRect(0, 0, w, 3); c.fillRect(0, h - 4, w, 4); },
   radio(c, w, h) { c.fillStyle = '#242426'; c.fillRect(0, 0, w, h); const sp = (x0, x1) => { c.fillStyle = '#0e0e10'; for (let y = h * 0.12; y < h * 0.88; y += 7) for (let x = x0 + ((y / 7 | 0) & 1) * 3.5; x < x1; x += 7) { c.beginPath(); c.arc(x, y, 1.9, 0, 7); c.fill(); } };
@@ -105,7 +113,7 @@ export function drawDecals(meta) {
   const draw = () => { seed = 7; c.clearRect(0, 0, cv.width, cv.height);
     for (const [name, d] of Object.entries(meta.decals)) { const [x, y, w, h] = d.rect; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.globalAlpha = 1;
       const pin = SITES[PINS.indexOf(name)];
-      try { if (pin) poster(c, w, h, pin); else (K[d.kind] || ((c, w, h) => paper(c, w, h)))(c, w, h, d); } catch (e) { console.error('decal', name, e); } c.restore(); } };
+      try { if (pin) poster(c, w, h, pin); else (K[d.kind] || ((c, w, h) => paper(c, w, h)))(c, w, h, d, name); } catch (e) { console.error('decal', name, e); } c.restore(); } };
   draw();
   return { canvas: cv, redraw: draw };
 }

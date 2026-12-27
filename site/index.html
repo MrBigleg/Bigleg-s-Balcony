@@ -126,6 +126,10 @@
       <a href="https://www.youtube.com/@CraigBurton-cTb">The videos</a>
       <p>Demos, how-tos and one honest failure, on YouTube.</p>
     </li>
+    <li data-in="post" data-colour="#7a1f1f" data-blurb="Verified Google Cloud, Credly, Accredible &amp; g.dev badges">
+      <a href="https://www.credly.com/users/craig-t-burton">Credentials &amp; badges</a>
+      <p>Verified certifications, badges and 32 skills on <a href="https://www.credly.com/users/craig-t-burton/badges/credly">Credly</a> (<a href="https://www.credly.com/users/craig-t-burton/skills">skills</a>), <a href="https://g.dev/ctb-digital-marketing">g.dev</a> and <a href="https://www.credential.net/profile/craig-terence-burton/wallet">Accredible</a> — also shelved as books in the room.</p>
+    </li>
   </ul>
 </nav>
 
@@ -147,6 +151,27 @@
   <form method="dialog"><span id="sleeveTitle"></span><button>Close</button></form>
   <div id="cover"></div>
   <div class="pages"><button id="earlier">‹ Prev</button><span id="count" aria-live="polite"></span><button id="later">Next ›</button></div>
+</dialog>
+<dialog id="bookshelf" aria-labelledby="bookTitle">
+  <form method="dialog"><span id="bookTitle"></span><button>Close</button></form>
+  <div id="bookTabs" role="group" aria-label="Credential collections"></div>
+  <div id="bookCard">
+    <div id="bookCover"></div>
+    <div id="bookInfo">
+      <h2 id="bookName"></h2>
+      <p id="bookMeta"></p>
+      <p id="bookSummary"></p>
+      <a id="bookVerify" class="go" target="_blank" rel="noopener noreferrer"></a>
+      <div id="bookStrip" aria-label="Books on the shelf"></div>
+    </div>
+  </div>
+  <div id="bookSkills" hidden>
+    <p class="skillsIntro">32 verified skills earned across Google Cloud &amp; Credly credentials.</p>
+    <div id="skillTags"></div>
+    <a class="go" href="https://www.credly.com/users/craig-t-burton/skills" target="_blank" rel="noopener noreferrer">Open Credly Skills ↗</a>
+  </div>
+  <div id="bookNav" class="pages"><button type="button" id="bookPrev">‹ Prev book</button><span id="bookCount" aria-live="polite"></span><button type="button" id="bookNext">Next book ›</button></div>
+  <div id="bookProfiles" aria-label="Verified credential profiles"></div>
 </dialog>
 <div id="loading">A bedroom, late at night&hellip;</div>
 <noscript><style>#gl,#bar,#loading{display:none!important}body{overflow:auto!important}#menu{display:block!important;position:static!important;margin:110px auto!important}</style></noscript>

@@ -49,7 +49,7 @@ flowchart LR
   list --> print["Printer: every site, on paper"]
   list --> board["Corkboard: the first six"]
   list --> disks["Floppy disks: AI apps, plugins, HF LLMs, WebMCP, Titan, Arcade"]
-  list --> shelf["Shelf: Danceoff, Awesome WebMCP, blog, videos"]
+  list --> shelf["Shelf: Bookshelf credentials (30 volumes),<br/>Danceoff, Awesome WebMCP, blog, videos"]
   list --> decks["Pink TV above the 1210s: Danceoff"]
   list --> window["Window: Tower, OpenCities"]
   list --> post["Post: The Walls, Rank-in-Maps, plugins, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site"]
@@ -84,6 +84,7 @@ Change the list and the whole room follows. The [README](../README.md) says how.
 | Craig Burton (old site) | Older personal local SEO site | Open (old URL) | [craigburton.info](https://craigburton.info/) |
 | The blog | AI, Google Maps and local business | Open | [ctbmarketing.com/blog](https://www.ctbmarketing.com/blog) |
 | The videos | Demos and how-tos | Open | [YouTube](https://www.youtube.com/@CraigBurton-cTb) |
+| Credentials & badges | Verified Google Cloud, Credly, Accredible & g.dev badges (on the 3D bookshelf) | Open | [Credly](https://www.credly.com/users/craig-t-burton) · [Badges](https://www.credly.com/users/craig-t-burton/badges/credly) · [Skills](https://www.credly.com/users/craig-t-burton/skills) · [g.dev](https://g.dev/ctb-digital-marketing) · [Accredible](https://www.credential.net/profile/craig-terence-burton/wallet) |
 
 ## Next
 

@@ -30,6 +30,7 @@ Edit the list in `site/index.html`. That's the only place. The computer, corkboa
 | `site/src/pocket.js` | Portrait program buttons and site directory |
 | `site/src/decks.js`, `site/src/sleeves.js` | Record console, mixer and sleeve illustrations |
 | `site/src/turntables.js`, `site/src/gear.js`, `site/src/television.js` | 1210s, fan, headphones and the clickable TV |
+| `site/src/bookshelf.js` | Verified credentials, badges and skills on the 3D book spines and ex-libris viewer |
 | `site/src/decals.js` | Every poster, label and book spine |
 | `site/baked/` | The room's shapes and lighting |
 | `redirect/` | Sends biglegsbalcony.com and the www addresses to biglegsbalcony.art |

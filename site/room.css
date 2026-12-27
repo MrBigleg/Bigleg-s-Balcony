@@ -96,8 +96,38 @@ button:hover,.go:hover{background:rgba(75,55,28,.9)}
 #sleeves form,#sleeves .pages{min-height:56px}
 #sleeves button{padding:6px 12px}
 #cover canvas{width:100%;display:block}
-#count{color:var(--dim);font-size:15px}
+#count,#bookCount{color:var(--dim);font-size:15px}
 @media(max-height:430px){#sleeves{width:min(94vw,calc(100dvh + 240px));padding:0 8px}#sleeves[open]{display:flex;align-items:center;justify-content:center;gap:10px}#cover canvas{width:min(92dvh,50vw)}#sleeves .pages,#sleeves form{flex-direction:column;width:20%;text-align:center}}
+
+/* Bookshelf credentials ex-libris viewer */
+#bookshelf{width:min(820px,96vw);max-height:94dvh;overflow:auto;padding:0 16px 14px;background:#191610;color:var(--cream);border:1px solid var(--line)}
+#bookshelf [hidden]{display:none}
+#bookshelf::backdrop{background:#050302e6}
+#bookshelf form{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-bottom:1px solid rgba(239,230,207,.16)}
+#bookshelf form span{font:700 14px/1 "Archivo Narrow",sans-serif;letter-spacing:.08em;color:var(--amber)}
+#bookshelf form button,#bookNav button{padding:6px 12px;min-height:38px;font-size:15px}
+#bookTabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+#bookTabs button{padding:6px 11px;min-height:36px;font:400 14px/1 "Archivo Narrow",sans-serif;letter-spacing:.03em;color:var(--dim)}
+#bookTabs button[aria-pressed=true]{border-color:var(--amber);color:var(--amber);background:rgba(75,55,28,.7)}
+#bookCard{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start;padding:4px 0 10px}
+#bookCover canvas{width:100%;height:auto;display:block;border-radius:3px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#bookInfo{min-width:0;text-align:left}
+#bookName{margin:0 0 6px;font:400 22px/1.2 Spectral,Georgia,serif;color:var(--cream)}
+#bookMeta{margin:0 0 10px;font:400 13px/1.4 "Special Elite","Courier New",monospace;color:var(--amber)}
+#bookSummary{margin:0 0 14px;font-size:16px;color:var(--dim)}
+#bookVerify{margin-bottom:14px;border-color:var(--amber);color:var(--amber);padding:9px 14px;min-height:40px;font-size:15px}
+#bookStrip{display:flex;flex-wrap:wrap;gap:5px;max-height:142px;overflow:auto;padding-top:8px;border-top:1px solid rgba(239,230,207,.14)}
+#bookStrip button{min-height:30px;padding:4px 9px;font:400 13px/1.1 "Archivo Narrow",sans-serif;background:rgba(20,16,12,.9);border-left:6px solid var(--spine,#c9a227);color:var(--cream)}
+#bookStrip button[aria-current=true]{border-color:var(--amber);border-left-color:var(--spine,#c9a227);background:rgba(75,55,28,.85);color:var(--amber)}
+#bookSkills{padding:6px 0 14px;text-align:left}
+.skillsIntro{margin:0 0 10px;color:var(--dim);font-style:italic}
+#skillTags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+#skillTags span{padding:5px 10px;border:1px solid rgba(239,230,207,.28);border-radius:3px;background:#241e15;font:400 13px/1.2 "Special Elite","Courier New",monospace;color:var(--cream)}
+#bookNav{min-height:48px;border-top:1px solid rgba(239,230,207,.14)}
+#bookProfiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding-top:10px;border-top:1px solid rgba(239,230,207,.14);font-size:14px}
+#bookProfiles a{color:var(--dim);text-underline-offset:3px}
+#bookProfiles a:hover{color:var(--amber)}
+@media(max-width:640px){#bookCard{grid-template-columns:1fr}#bookCover canvas{max-width:190px;margin:0 auto}}
 
 /* Upright Tansy desktop. The original 4:3 canvas stays intact for the programs. */
 @media(max-width:639px) and (orientation:portrait){

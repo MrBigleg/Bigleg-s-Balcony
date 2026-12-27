@@ -6,6 +6,7 @@ import { drawDecals, PINS } from './decals.js';
 import { makePrinter } from './printer.js';
 import { makePocket } from './pocket.js';
 import { addDecks } from './decks.js';
+import { BOOKS_BY_SPINE, makeBookshelf } from './bookshelf.js';
 import { SITES, sitesIn, go, loadPosters } from './sites.js';
 
 const Q = new URLSearchParams(location.search);
@@ -158,7 +159,7 @@ const U = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uGlow: { 
   tScreen: { value: null }, uOn: { value: 0 }, uWob: { value: 0 }, uBright: { value: 1.15 } };
 const mats = {};
 const state = { mode: 'room', view: 'wide', power: 0, powerT: -1, t: 0 };
-let meta, os, syncPocket, printer, post, dust, cord, halo, screenHalo, feedLen = 0.77;
+let meta, os, syncPocket, bookshelf, printer, post, dust, cord, halo, screenHalo, feedLen = 0.77;
 
 function roomMat(m, lm) {
   const ud = m.userData || {}, k = ud.k || 'flat';
@@ -210,7 +211,7 @@ const CAPTIONS = {
   printer: 'Nine pins and a lot of noise. It will print you a list of everything.',
   board: 'Six pins. The rest are on the computer.',
   decks: 'Tap a sleeve for the artwork or the TV for Danceoff.',
-  shelf: 'The radio is usually DJ Junk. The rest is reading and watching.',
+  shelf: 'Pull a book off the shelf for credentials & badges. The radio is usually DJ Junk.',
   disks: 'Programs, mostly. Every label is in the same felt-tip.',
   post: 'Photos of walls, and some work for local shops.',
   window: 'It has rained since nine. The city is out there somewhere.',
@@ -227,6 +228,7 @@ function showCaption(name) {
   for (const s of sitesIn(name)) { const b = document.createElement(s.url ? 'a' : 'span'); b.className = s.url ? 'go' : 'soon'; b.textContent = s.url ? s.name : s.name + ', coming soon'; if (s.url) b.href = s.url; box.append(b); }
   const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.addEventListener('click', fn); box.append(b); };
   if (name === 'decks') add('Browse sleeves', () => $('sleeves').showModal());
+  if (name === 'shelf') add('Browse credentials', () => bookshelf.open());
   if (name === 'desk') add('Use the computer', enterOS);
   if (name === 'printer' && !(printer && printer.busy)) add('Print the list', () => { wake(); os.print('sites'); showCaption('printer'); });
   add('Back to the room', () => goView('wide'));
@@ -246,6 +248,7 @@ async function boot() {
   views.wide.tgt.x = -.19;
   views.wide.fov = 50;
   views.phone = { pos: B([0.15, -1.2, 1.45]), tgt: B([-0.05, 1.4, 1.02]), fov: 58 };
+  views.shelf = { pos: B([-0.34, 0.35, 1.72]), tgt: B([-0.36, 1.42, 1.71]), fov: 49 };
   views.decks = { pos: B([-0.20, 0.58, 1.60]), tgt: B([-1.21, 0.69, 0.96]), fov: 57 };
   meta.hot.push(...[0.36, 0.7, 1.04].map(y => ({ name: 'decks', view: 'decks', pos: [-1.21, y, 0.84], r: 0.25 })));
   const r = meta.room; U.uBMin.value.set(r[0], r[2], -r[4]); U.uBMax.value.set(r[3], r[5], -r[1]); U.uProbe.value.copy(B(meta.probe));
@@ -289,6 +292,7 @@ async function boot() {
   if (Q.has('print') && FROZEN == null) setTimeout(() => os.print(Q.get('print')), 2500);
   $('display').appendChild(os.canvas); os.canvas.id = 'os';
   syncPocket = makePocket(os, layoutOS);
+  bookshelf = makeBookshelf();
   resize(); bindInput(deckAction);
   $('loading').classList.add('off');
   requestAnimationFrame(frame);
@@ -394,20 +398,30 @@ function posterAt(x, y) {
     const i = PINS.findIndex(n => { const [a, b, w, k] = meta.decals[n].rect; return u >= a && v >= b && u <= a + w && v <= b + k; }); if (i >= 0 && SITES[i]) return SITES[i]; }
   return null;
 }
+const SPINES = Object.keys(BOOKS_BY_SPINE);
+function bookAt(x, y) {
+  if (state.view !== 'shelf' || state.mode !== 'close') return null;
+  ray.setFromCamera(rayAt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+  for (const h of ray.intersectObjects(decalMeshes, false)) { if (!h.uv) continue; const u = h.uv.x * meta.atlas, v = h.uv.y * meta.atlas;
+    const name = SPINES.find(n => { const d = meta.decals[n]; if (!d) return false; const [a, b, w, k] = d.rect; return u >= a && v >= b && u <= a + w && v <= b + k; });
+    if (name) return BOOKS_BY_SPINE[name]; }
+  return null;
+}
 function bindInput(deckAction) {
   function actionAt(e) {
     if (state.mode !== 'room' && !(state.mode === 'close' && state.view === 'decks')) return null;
     ray.setFromCamera(rayAt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
     return deckAction(ray, state.mode === 'room');
   }
-  const TIPS = { screen: 'All the sites', decks: 'The 1210s · Artwork', printer: 'The printer', board: 'The corkboard', shelf: 'The radio', disks: 'The disks', post: 'The post', window: 'Out of the window' };
+  const TIPS = { screen: 'All the sites', decks: 'The 1210s · Artwork', printer: 'The printer', board: 'The corkboard', shelf: 'The bookshelf · Credentials', disks: 'The disks', post: 'The post', window: 'Out of the window' };
   addEventListener('resize', resize);
   addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; cam.px = (e.clientX / innerWidth - 0.5) * 2; cam.py = (e.clientY / innerHeight - 0.5) * 2;
     if (actionAt(e)) { gl.style.cursor = 'pointer'; $('tip').classList.remove('on'); return; }
-    if (state.mode === 'room' || state.mode === 'close') { hover = hotAt(e.clientX, e.clientY); if (hover && hover.view === state.view) hover = null; const pin = posterAt(e.clientX, e.clientY); gl.style.cursor = hover || pin && pin.url ? 'pointer' : 'default'; const tip = $('tip'); if ((hover || pin) && e.pointerType !== 'touch') { const one = hover ? sitesIn(hover.name) : []; tip.textContent = pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : ''); tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); } });
+    if (state.mode === 'room' || state.mode === 'close') { hover = hotAt(e.clientX, e.clientY); if (hover && hover.view === state.view) hover = null; const pin = posterAt(e.clientX, e.clientY); const book = bookAt(e.clientX, e.clientY); gl.style.cursor = hover || (pin && pin.url) || book ? 'pointer' : 'default'; const tip = $('tip'); if ((hover || pin || book) && e.pointerType !== 'touch') { const one = hover ? sitesIn(hover.name) : []; tip.textContent = book ? `Pull off shelf: ${book.title} — ${book.issuer}` : pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : ''); tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); } });
   gl.addEventListener('pointerdown', e => { if (state.mode === 'flyin') return; const hs = hotAt(e.clientX, e.clientY); $('tip').classList.remove('on'); closeMenu();
     const action = actionAt(e); if (action) { action(); return; }
     if (hs?.view === 'decks' && state.view === 'decks') { $('sleeves').showModal(); return; }
+    const book = bookAt(e.clientX, e.clientY); if (book) { bookshelf.open(book); return; }
     const pin = posterAt(e.clientX, e.clientY); if (pin) { go(pin); return; }
     if (hs && hs.name === 'screen') { enterOS(); return; }
     if (hs && hs.view !== state.view) goView(hs.view); else if (state.mode === 'close') goView('wide'); });
@@ -428,7 +442,7 @@ function bindInput(deckAction) {
   oc.addEventListener('contextmenu', e => e.preventDefault());
   $('osBack').addEventListener('click', () => { $('osBack').blur(); exitOS(); });
   addEventListener('keydown', e => {
-    if ($('sleeves').open) return;
+    if ($('sleeves').open || $('bookshelf').open) return;
     if (e.key === 'Escape') { if (closeMenu()) return; if (state.mode === 'os') exitOS(os.printing ? 'printer' : 'wide'); else if (state.mode === 'close') goView('wide'); return; }
     if ($('menu').classList.contains('on')) return;
     if (e.target.closest?.('a, button') && !/^[1-9]$/.test(e.key)) return;
