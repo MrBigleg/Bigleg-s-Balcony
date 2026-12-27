@@ -53,6 +53,10 @@ flowchart LR
   list --> decks["Pink TV above the 1210s: Danceoff"]
   list --> window["Window: Tower, OpenCities"]
   list --> post["Post: The Walls, Rank-in-Maps, plugins, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site"]
+  list --> walls["Right wall: Graffiti frames (The Walls), Whiteboard (Rank-in-Maps)"]
+  list --> arcade["Back-right wall: 1983 Arcade Cabinet (The Arcade)"]
+  list --> reel["Back wall left: Sony TC-755 Reel-to-Reel &amp; shelf (Danceoff, videos, blog)"]
+  list --> mapwall["Back wall right: Map &amp; 3D city pinboard (OpenCities, ThaiGuide AI, CTB)"]
 ```
 
 Change the list and the whole room follows. The [README](../README.md) says how.

@@ -18,7 +18,7 @@
 </head>
 <body>
 <canvas id="gl" aria-hidden="true"></canvas>
-<header id="hud"><h1>Bigleg’s Balcony</h1><p>Try the computer, or look through the records by the window.</p></header>
+<header id="hud"><h1>Bigleg’s Balcony</h1><p>Try the computer, drag to look around, or pick a spot below.</p></header>
 <div id="bar"><button id="osBack">Back to the room</button><button id="sound" aria-pressed="false">Sound off</button><button id="artBtn" hidden>Artwork</button><button id="menuBtn" aria-expanded="false" aria-controls="menu">All the sites</button></div>
 
 <!--
@@ -42,11 +42,11 @@
       <a href="https://danceoff.biglegsbalcony.art/">Bigleg’s Danceoff</a>
       <p>Hit the beat, get greedy, land on your face. Music and graffiti by DJ Junk.</p>
     </li>
-    <li data-in="board post" data-colour="#0f9a86" data-blurb="Thailand street art directory (GitHub - site not live yet)">
+    <li data-in="board post walls" data-colour="#0f9a86" data-blurb="Thailand street art directory (GitHub - site not live yet)">
       <a href="https://github.com/MrBigleg/BiglegsBalcony">The Walls</a>
       <p>A directory of street art across Thailand. Live site not up yet — links to the GitHub source (plus the <a href="https://github.com/MrBigleg/Thailand-graffiti-planner">route planner repo</a>).</p>
     </li>
-    <li data-in="board disks" data-poster="img/arcade.webp" data-colour="#22141a" data-blurb="1983 Google Maps arcade game (GitHub - not deployed yet)">
+    <li data-in="board disks arcade" data-poster="img/arcade.webp" data-colour="#22141a" data-blurb="1983 Google Maps arcade game (GitHub - not deployed yet)">
       <a href="https://github.com/MrBigleg/rank-in-maps-seo-arcade">The Arcade</a>
       <p>A 1983 cabinet of small games about getting a business found on Google Maps. Not deployed live yet — links to the GitHub repo.</p>
     </li>
@@ -133,7 +133,9 @@
   </ul>
 </nav>
 
-<div id="caption" aria-live="polite"><p></p><div></div></div>
+<div id="caption" aria-live="polite"><div class="capHead"><button type="button" id="capPrev" class="capStep" aria-label="Previous station">‹</button><p id="capText"></p><button type="button" id="capNext" class="capStep" aria-label="Next station">›</button></div><div id="capActions"></div></div>
+<nav id="roomNav" aria-label="Room stations"></nav>
+<div id="hints" aria-hidden="true"></div>
 <div id="tip" aria-hidden="true"></div>
 <div id="osWrap">
   <div id="pocket">
@@ -174,7 +176,7 @@
   <div id="bookProfiles" aria-label="Verified credential profiles"></div>
 </dialog>
 <div id="loading">A bedroom, late at night&hellip;</div>
-<noscript><style>#gl,#bar,#loading{display:none!important}body{overflow:auto!important}#menu{display:block!important;position:static!important;margin:110px auto!important}</style></noscript>
+<noscript><style>#gl,#bar,#loading,#roomNav,#hints{display:none!important}body{overflow:auto!important}#menu{display:block!important;position:static!important;margin:110px auto!important}</style></noscript>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

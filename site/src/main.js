@@ -179,7 +179,77 @@ function roomMat(m, lm) {
 // ---------------------------------------------------------------- camera
 const V3 = THREE.Vector3;
 const cam = { pos: new V3(), tgt: new V3(), fov: 44, from: null, to: null, k: 1, dur: 1.6, cb: null, par: new V3(), px: 0, py: 0, dolly: 0 };
+const orbit = { yaw: 0, pitch: 0, vy: 0, vp: 0, dragging: false };
+const CHAIR = new V3(0, 1.38, -0.25);
+const _baseFwd = new V3(), _orbDir = new V3(), _roomPos = new V3(), _roomTgt = new V3();
 const views = {};
+const wallMods = [];
+const wallSites = {};
+const ROOM_ORDER = ['decks', 'window', 'disks', 'shelf', 'desk', 'post', 'board', 'printer', 'walls', 'arcade', 'mapwall', 'reel'];
+const TIPS = { screen: 'All the sites', decks: 'The 1210s · Artwork', printer: 'The printer', board: 'The corkboard', shelf: 'The bookshelf · Always learning', disks: 'The disks', post: 'The post', window: 'Out of the window', desk: 'The desk' };
+const NAV_LABELS = { screen: 'Computer', board: 'Corkboard', shelf: 'Bookshelf', decks: '1210s', disks: 'Disks', post: 'Post', printer: 'Printer', window: 'Window', desk: 'Desk', walls: 'Right Wall', arcade: 'Arcade', mapwall: 'Map Wall', reel: 'Reel-to-Reel' };
+const wrapYaw = a => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+function applyRoomOrbit(basePos, baseTgt, outPos, outTgt) {
+  if (Math.abs(orbit.yaw) < 1e-5 && Math.abs(orbit.pitch) < 1e-5) {
+    outPos.copy(basePos);
+    outTgt.copy(baseTgt);
+    return;
+  }
+  const dist = basePos.distanceTo(baseTgt);
+  _baseFwd.subVectors(baseTgt, basePos).normalize();
+  const baseYaw = Math.atan2(_baseFwd.x, _baseFwd.z);
+  const basePitch = Math.asin(Math.max(-0.99, Math.min(0.99, _baseFwd.y)));
+  // Smoothly shift from landing pose toward the seated chair center when looking at side/back walls
+  const k = (1 - Math.cos(orbit.yaw)) * 0.5;
+  outPos.lerpVectors(basePos, CHAIR, k);
+  const levelPitch = basePitch * (1 - k * 0.85);
+  const yaw = baseYaw + orbit.yaw;
+  const pitch = Math.max(-0.55, Math.min(0.45, levelPitch + orbit.pitch));
+  const cp = Math.cos(pitch);
+  _orbDir.set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp);
+  outTgt.copy(outPos).addScaledVector(_orbDir, Math.min(dist, 2.2));
+}
+function bakeOrbit() {
+  if (Math.abs(orbit.yaw) > 1e-5 || Math.abs(orbit.pitch) > 1e-5) {
+    applyRoomOrbit(cam.pos, cam.tgt, _roomPos, _roomTgt);
+    cam.pos.copy(_roomPos);
+    cam.tgt.copy(_roomTgt);
+  }
+  orbit.yaw = 0; orbit.pitch = 0; orbit.vy = 0; orbit.vp = 0; orbit.dragging = false;
+}
+function registerWall(mod) {
+  if (!mod) return;
+  wallMods.push(mod);
+  if (mod.views) {
+    for (const [k, v] of Object.entries(mod.views)) views[k] = v;
+  }
+  if (mod.hotspots) {
+    for (const h of mod.hotspots) {
+      meta.hot.push(h);
+      if (h.tip) TIPS[h.name] = h.tip;
+      const key = h.view || h.name;
+      if (h.caption) CAPTIONS[key] = h.caption;
+      if (h.siteNames?.length) {
+        wallSites[key] = h.siteNames.map(n => SITES.find(s => s.name === n)).filter(Boolean);
+      }
+    }
+  }
+  buildRoomNav();
+}
+function sitesFor(name) {
+  const base = sitesIn(name), extra = wallSites[name] || [];
+  if (!extra.length) return base;
+  const seen = new Set(base);
+  return [...base, ...extra.filter(s => !seen.has(s))];
+}
+function roomStations() { return ROOM_ORDER.filter(v => views[v]); }
+function stepStation(dir) {
+  const list = roomStations();
+  if (!list.length) return;
+  const i = list.indexOf(state.view);
+  const next = list[(i < 0 ? 0 : i + dir + list.length) % list.length];
+  goView(next, 1.35);
+}
 function osPose() {
   const s = meta.anch.screen, c = B(s.c); const scale = osScale(); const f = Math.min(1, OSH * scale / innerHeight); const fov = 30;
   const d = s.h / (2 * f * Math.tan(fov * Math.PI / 360));
@@ -192,7 +262,7 @@ function osScale() {
   const s = Math.min(innerWidth / OSW, Math.max(1, available) / OSH);
   return s >= 1 ? Math.floor(s) : s;
 }
-function fly(to, dur = 1.6, cb = null) { cam.from = { pos: cam.pos.clone(), tgt: cam.tgt.clone(), fov: cam.fov }; cam.to = to; cam.k = 0; cam.dur = dur; cam.cb = cb; }
+function fly(to, dur = 1.6, cb = null) { bakeOrbit(); cam.from = { pos: cam.pos.clone(), tgt: cam.tgt.clone(), fov: cam.fov }; cam.to = to; cam.k = 0; cam.dur = dur; cam.cb = cb; }
 const home = () => PHONE() ? 'phone' : 'wide';
 // On a narrow screen, open the lens so an object still fits across it
 function fitted(v) {
@@ -206,7 +276,59 @@ function fitted(v) {
   }
   return a >= 0.95 || v === views.phone ? v : { ...v, fov: Math.min(82, 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) * 0.95 / a) * 180 / Math.PI) };
 }
-function goView(name, dur = 1.7) { if (name === 'wide' || !views[name]) name = home(); state.view = name; state.mode = name === home() ? 'room' : 'close'; cam.dolly = 0; fly(fitted(views[name]), CALM ? 0.01 : dur); $('hud').classList.toggle('dim', state.mode === 'close'); showCaption(state.mode === 'close' ? name : null); }
+function syncRoomNav() {
+  const nav = $('roomNav');
+  if (!nav) return;
+  const show = state.mode === 'room';
+  nav.classList.toggle('on', show);
+  nav.inert = !show;
+}
+function buildRoomNav() {
+  const nav = $('roomNav');
+  if (!nav) return;
+  const items = [
+    { key: 'screen', label: 'Computer', run: () => enterOS() },
+    { key: 'board', label: 'Corkboard', view: 'board' },
+    { key: 'shelf', label: 'Bookshelf', view: 'shelf' },
+    { key: 'decks', label: '1210s', view: 'decks' },
+    { key: 'disks', label: 'Disks', view: 'disks' },
+    { key: 'post', label: 'Post', view: 'post' },
+    { key: 'printer', label: 'Printer', view: 'printer' },
+    { key: 'window', label: 'Window', view: 'window' },
+  ];
+  const added = new Set(items.map(it => it.key));
+  for (const key of ['walls', 'arcade', 'mapwall', 'reel']) {
+    if (views[key] && !added.has(key)) {
+      items.push({ key, label: NAV_LABELS[key] || key, view: key });
+      added.add(key);
+    }
+  }
+  for (const w of wallMods) {
+    for (const h of w.hotspots || []) {
+      const key = h.view || h.name;
+      if (views[key] && !added.has(key)) {
+        items.push({ key, label: NAV_LABELS[key] || h.label || key, view: key });
+        added.add(key);
+      }
+    }
+  }
+  nav.replaceChildren();
+  for (const it of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = it.label;
+    b.addEventListener('click', () => {
+      closeMenu();
+      hideHints();
+      b.blur();
+      if (it.run) it.run();
+      else goView(it.view);
+    });
+    nav.append(b);
+  }
+  syncRoomNav();
+}
+function goView(name, dur = 1.7) { if (name === 'wide' || !views[name]) name = home(); state.view = name; state.mode = name === home() ? 'room' : 'close'; cam.dolly = 0; hideHints(); fly(fitted(views[name]), CALM ? 0.01 : dur); $('hud').classList.toggle('dim', state.mode === 'close'); showCaption(state.mode === 'close' ? name : null); syncRoomNav(); }
 const CAPTIONS = {
   printer: 'Nine pins and a lot of noise. It will print you a list of everything.',
   board: 'Six pins. The rest are on the computer.',
@@ -224,9 +346,18 @@ function showCaption(name) {
   el.classList.toggle('on', !!t);
   el.inert = !t;
   if (!t) return;
-  el.firstElementChild.textContent = t; const box = el.lastElementChild; box.replaceChildren();
-  for (const s of sitesIn(name)) { const b = document.createElement(s.url ? 'a' : 'span'); b.className = s.url ? 'go' : 'soon'; b.textContent = s.url ? s.name : s.name + ', coming soon'; if (s.url) b.href = s.url; box.append(b); }
-  const add = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.addEventListener('click', fn); box.append(b); };
+  $('capText').textContent = t;
+  const list = roomStations(), idx = list.indexOf(name);
+  const prevName = list.length ? list[(idx < 0 ? 0 : idx - 1 + list.length) % list.length] : '';
+  const nextName = list.length ? list[(idx < 0 ? 0 : idx + 1) % list.length] : '';
+  const prevBtn = $('capPrev'), nextBtn = $('capNext');
+  prevBtn.title = prevName ? 'Previous: ' + (NAV_LABELS[prevName] || prevName) : 'Previous station';
+  prevBtn.setAttribute('aria-label', prevBtn.title);
+  nextBtn.title = nextName ? 'Next: ' + (NAV_LABELS[nextName] || nextName) : 'Next station';
+  nextBtn.setAttribute('aria-label', nextBtn.title);
+  const box = $('capActions'); box.replaceChildren();
+  for (const s of sitesFor(name)) { const b = document.createElement(s.url ? 'a' : 'span'); b.className = s.url ? 'go' : 'soon'; b.textContent = s.url ? s.name : s.name + ', coming soon'; if (s.url) b.href = s.url; box.append(b); }
+  const add = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); box.append(b); };
   if (name === 'decks') add('Browse sleeves', () => $('sleeves').showModal());
   if (name === 'shelf') add('Browse credentials', () => bookshelf.open());
   if (name === 'desk') add('Use the computer', enterOS);
@@ -235,7 +366,7 @@ function showCaption(name) {
 }
 // Nobody should have to wait for the computer to warm up
 function wake() { if (state.power > 0.5) return; if (state.powerT < 0) os.power(); state.powerT = state.t - 1.7; }
-function enterOS() { wake(); os.skipBoot(); if (state.mode === 'os' || state.mode === 'flyin') return; state.mode = 'flyin'; showCaption(null); $('hud').classList.add('dim');
+function enterOS() { wake(); os.skipBoot(); if (state.mode === 'os' || state.mode === 'flyin') return; state.mode = 'flyin'; hideHints(); showCaption(null); syncRoomNav(); $('hud').classList.add('dim');
   fly(osPose(), CALM ? 0.01 : PHONE() ? 0.9 : 1.9, () => { state.mode = 'os'; $('osWrap').classList.add('on'); document.body.classList.add('using'); layoutOS(); closeMenu(); }); }
 function exitOS(toView = 'wide') { if (state.mode !== 'os') return; $('osWrap').classList.remove('on'); document.body.classList.remove('using'); $('hud').classList.remove('dim'); state.mode = 'room'; goView(toView, 2.0); }
 
@@ -277,6 +408,12 @@ async function boot() {
   });
   buildLive();
   const deckAction = addDecks(scene, loader, posters);
+  const walls = await Promise.all(['./rightwall.js', './backwall.js'].map(p => import(p).catch(() => null)));
+  for (const w of walls) {
+    if (!w) continue;
+    if (typeof w.addRightWall === 'function') registerWall(w.addRightWall(scene, { go, SITES }));
+    if (typeof w.addBackWall === 'function') registerWall(w.addBackWall(scene, { go, SITES }));
+  }
   $('artBtn').hidden = false;
   $('artBtn').onclick = () => { closeMenu(); $('artBtn').blur(); goView('decks'); };
   post = makePost();
@@ -289,6 +426,7 @@ async function boot() {
     if (Q.has('print')) { os.print(Q.get('print')); const pt = parseFloat(Q.get('pt') || '4'); for (let i = 0; i < pt * 60; i++) printer.update(1 / 60); os.update(1 / 30, FROZEN); } }
   else if (wantOS || Q.has('app')) { state.powerT = 0; os.power(); os.skipBoot(); os.update(0.02, 0); if (Q.has('app')) os.openOnly(Q.get('app')); }
   if (wantOS) { const p = osPose(); cam.pos.copy(p.pos); cam.tgt.copy(p.tgt); cam.fov = p.fov; state.mode = 'os'; $('osWrap').classList.add('on'); document.body.classList.add('using'); $('hud').classList.add('dim'); state.power = 1; }
+  buildRoomNav();
   if (Q.has('print') && FROZEN == null) setTimeout(() => os.print(Q.get('print')), 2500);
   $('display').appendChild(os.canvas); os.canvas.id = 'os';
   syncPocket = makePocket(os, layoutOS);
@@ -383,11 +521,84 @@ function layoutOS() {
 
 // ---------------------------------------------------------------- input
 let hover = null; const ptr = { x: 0, y: 0 };
-function hotAt(x, y) {
+const _camFwd = new V3(), _toH = new V3();
+function hotAt(x, y, isTouch = false) {
   let best = null, bd = 1e9; const v = new V3();
-  for (const hsp of meta.hot) { v.copy(B(hsp.pos)); const dist = v.distanceTo(camera.position); v.project(camera); if (v.z > 1) continue; const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight;
-    const pr = hsp.r / dist / Math.tan(camera.fov * Math.PI / 360) * innerHeight * 0.5; const d = Math.hypot(sx - x, sy - y); if (d < pr && d / pr < bd) { bd = d / pr; best = hsp; } }
+  const touch = isTouch || PHONE();
+  camera.getWorldDirection(_camFwd);
+  for (const hsp of meta.hot) {
+    v.copy(B(hsp.pos));
+    _toH.subVectors(v, camera.position);
+    if (_toH.dot(_camFwd) <= 0.08) continue;
+    const dist = _toH.length();
+    v.project(camera);
+    if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.15 || Math.abs(v.y) > 1.15) continue;
+    const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight;
+    let pr = hsp.r / dist / Math.tan(camera.fov * Math.PI / 360) * innerHeight * 0.5;
+    if (touch) {
+      if (hsp.r <= 0.22) pr *= 1.35;
+      pr = Math.max(44, pr);
+    }
+    const d = Math.hypot(sx - x, sy - y);
+    if (d < pr && d / pr < bd) { bd = d / pr; best = hsp; }
+  }
   return best;
+}
+let hintsTimer = null, hintNodes = [];
+function uniqueHotspots() {
+  const byName = new Map();
+  for (const h of meta.hot) {
+    let entry = byName.get(h.name);
+    if (!entry) { entry = { name: h.name, sum: new V3(), n: 0 }; byName.set(h.name, entry); }
+    entry.sum.add(B(h.pos)); entry.n++;
+  }
+  return [...byName.values()].map(e => ({ name: e.name, pos: e.sum.divideScalar(e.n), label: NAV_LABELS[e.name] || TIPS[e.name] || e.name }));
+}
+function positionHints() {
+  if (!hintNodes.length) return;
+  camera.getWorldDirection(_camFwd);
+  const v = new V3(), placed = [];
+  const minY = PHONE() ? 142 : 84, maxY = innerHeight - 86;
+  for (const item of hintNodes) {
+    v.copy(item.pos);
+    _toH.subVectors(v, camera.position);
+    if (_toH.dot(_camFwd) <= 0.12) { item.el.style.display = 'none'; continue; }
+    v.project(camera);
+    if (v.z > 1 || v.z < -1) { item.el.style.display = 'none'; continue; }
+    const sx = (v.x * 0.5 + 0.5) * innerWidth;
+    let sy = (-v.y * 0.5 + 0.5) * innerHeight;
+    if (sx < 44 || sx > innerWidth - 44 || sy < minY || sy > maxY) { item.el.style.display = 'none'; continue; }
+    for (const p of placed) {
+      if (Math.abs(p.x - sx) < 88 && Math.abs(p.y - sy) < 30) {
+        sy = p.y < sy ? Math.min(maxY, p.y + 32) : Math.max(minY, p.y - 32);
+      }
+    }
+    placed.push({ x: sx, y: sy });
+    item.el.style.display = '';
+    item.el.style.left = Math.round(sx) + 'px';
+    item.el.style.top = Math.round(sy) + 'px';
+  }
+}
+function hideHints() {
+  if (hintsTimer != null) { clearTimeout(hintsTimer); hintsTimer = null; }
+  const el = $('hints');
+  if (el) el.classList.remove('on');
+}
+function showHints() {
+  const el = $('hints');
+  if (!el || state.mode !== 'room') return;
+  hideHints();
+  el.replaceChildren();
+  hintNodes = uniqueHotspots().map(h => {
+    const span = document.createElement('span');
+    span.className = 'hintTag';
+    span.textContent = h.label;
+    el.append(span);
+    return { pos: h.pos, el: span };
+  });
+  positionHints();
+  el.classList.add('on');
+  hintsTimer = setTimeout(hideHints, 2600);
 }
 // Which poster is under the pointer: find the decal that was hit, then look its place up in the atlas
 const ray = new THREE.Raycaster(), rayAt = new THREE.Vector2(), decalMeshes = [];
@@ -410,25 +621,180 @@ function bookAt(x, y) {
   }
   return false;
 }
+function wallHitAt(x, y) {
+  if ((state.mode !== 'room' && state.mode !== 'close') || !wallMods.length) return null;
+  ray.setFromCamera(rayAt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+  for (const w of wallMods) {
+    const hit = w.hitTest?.(ray, state.mode, state.view);
+    if (hit) return hit;
+  }
+  return null;
+}
+function showTipAt(x, y, text) {
+  const tip = $('tip');
+  tip.textContent = text;
+  tip.classList.add('on');
+  const tw = tip.offsetWidth || 160, th = tip.offsetHeight || 28;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tw - 10)) + 'px';
+  tip.style.top = Math.max(8, Math.min(y + 12, innerHeight - th - 10)) + 'px';
+}
 function bindInput(deckAction) {
-  function actionAt(e) {
+  function actionAt(x, y) {
     if (state.mode !== 'room' && !(state.mode === 'close' && state.view === 'decks')) return null;
-    ray.setFromCamera(rayAt.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+    ray.setFromCamera(rayAt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
     return deckAction(ray, state.mode === 'room');
   }
-  const TIPS = { screen: 'All the sites', decks: 'The 1210s · Artwork', printer: 'The printer', board: 'The corkboard', shelf: 'The bookshelf · Always learning', disks: 'The disks', post: 'The post', window: 'Out of the window' };
-  addEventListener('resize', resize);
-  addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; cam.px = (e.clientX / innerWidth - 0.5) * 2; cam.py = (e.clientY / innerHeight - 0.5) * 2;
-    if (actionAt(e)) { gl.style.cursor = 'pointer'; $('tip').classList.remove('on'); return; }
-    if (state.mode === 'room' || state.mode === 'close') { hover = hotAt(e.clientX, e.clientY); if (hover && hover.view === state.view) hover = null; const pin = posterAt(e.clientX, e.clientY); const book = bookAt(e.clientX, e.clientY); gl.style.cursor = hover || (pin && pin.url) || book ? 'pointer' : 'default'; const tip = $('tip'); if ((hover || pin || book) && e.pointerType !== 'touch') { const one = hover ? sitesIn(hover.name) : []; tip.textContent = book ? 'Always learning · See badges & credentials' : pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : ''); tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 12 + 'px'; tip.classList.add('on'); } else tip.classList.remove('on'); } });
-  gl.addEventListener('pointerdown', e => { if (state.mode === 'flyin') return; const hs = hotAt(e.clientX, e.clientY); $('tip').classList.remove('on'); closeMenu();
-    const action = actionAt(e); if (action) { action(); return; }
+  function handleTap(x, y, pType) {
+    if (state.mode === 'flyin' || state.mode === 'os') return;
+    const isTouch = pType === 'touch';
+    const hs = hotAt(x, y, isTouch);
+    $('tip').classList.remove('on');
+    const action = actionAt(x, y); if (action) { hideHints(); action(); return; }
+    const wh = wallHitAt(x, y); if (wh?.run) { hideHints(); wh.run(); return; }
     if (hs?.view === 'decks' && state.view === 'decks') { $('sleeves').showModal(); return; }
-    if (bookAt(e.clientX, e.clientY)) { bookshelf.open(); return; }
-    const pin = posterAt(e.clientX, e.clientY); if (pin) { go(pin); return; }
+    if (bookAt(x, y)) { bookshelf.open(); return; }
+    const pin = posterAt(x, y); if (pin) { go(pin); return; }
     if (hs && hs.name === 'screen') { enterOS(); return; }
-    if (hs && hs.view !== state.view) goView(hs.view); else if (state.mode === 'close') goView('wide'); });
+    if (hs && hs.view !== state.view) { goView(hs.view); return; }
+    if (state.mode === 'close') { goView('wide'); return; }
+    if (state.mode === 'room') showHints();
+  }
+  const pointers = new Map();
+  let gesture = null, pinchDist = 0, pinchDolly = 0;
+  function clearPointers() {
+    pointers.clear();
+    gesture = null;
+    pinchDist = 0;
+    orbit.dragging = false;
+  }
+  addEventListener('resize', resize);
+  addEventListener('blur', clearPointers);
+  addEventListener('pointermove', e => {
+    ptr.x = e.clientX; ptr.y = e.clientY;
+    if (!orbit.dragging && e.pointerType !== 'touch') {
+      cam.px = (e.clientX / innerWidth - 0.5) * 2;
+      cam.py = (e.clientY / innerHeight - 0.5) * 2;
+    }
+    if (orbit.dragging || pointers.size >= 2) { $('tip').classList.remove('on'); return; }
+    if (state.mode !== 'room' && state.mode !== 'close') return;
+    if (e.target !== gl) { $('tip').classList.remove('on'); return; }
+    if (actionAt(e.clientX, e.clientY)) { gl.style.cursor = 'pointer'; $('tip').classList.remove('on'); return; }
+    const wh = wallHitAt(e.clientX, e.clientY);
+    if (wh) {
+      gl.style.cursor = 'pointer';
+      if (wh.tip && e.pointerType !== 'touch') showTipAt(e.clientX, e.clientY, wh.tip);
+      else $('tip').classList.remove('on');
+      return;
+    }
+    hover = hotAt(e.clientX, e.clientY, e.pointerType === 'touch');
+    if (hover && hover.view === state.view) hover = null;
+    const pin = posterAt(e.clientX, e.clientY);
+    const book = bookAt(e.clientX, e.clientY);
+    gl.style.cursor = hover || (pin && pin.url) || book ? 'pointer' : (state.mode === 'room' ? 'grab' : 'default');
+    if ((hover || pin || book) && e.pointerType !== 'touch') {
+      const one = hover ? sitesFor(hover.name) : [];
+      const text = book ? 'Always learning · See badges & credentials' : pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : '');
+      showTipAt(e.clientX, e.clientY, text);
+    } else $('tip').classList.remove('on');
+  });
+  gl.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (state.mode === 'flyin' || state.mode === 'os') return;
+    $('tip').classList.remove('on');
+    closeMenu();
+    const now = performance.now();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    try { gl.setPointerCapture(e.pointerId); } catch {}
+    if (pointers.size === 1) {
+      gesture = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: now, moved: false, pinched: false, type: e.pointerType };
+      orbit.vy = 0; orbit.vp = 0;
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchDolly = cam.dolly;
+      if (gesture) { gesture.pinched = true; gesture.moved = true; }
+      orbit.dragging = false; orbit.vy = 0; orbit.vp = 0;
+      hideHints();
+    }
+  });
+  gl.addEventListener('pointermove', e => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size >= 2) {
+      const [a, b] = [...pointers.values()];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0 && state.mode !== 'os' && state.mode !== 'flyin') {
+        const delta = (d - pinchDist) / Math.min(innerWidth, innerHeight);
+        cam.dolly = Math.max(-0.25, Math.min(0.55, pinchDolly + delta * 1.15));
+      }
+      if (gesture) { gesture.pinched = true; gesture.moved = true; }
+      return;
+    }
+    if (!gesture || gesture.id !== e.pointerId || gesture.pinched) return;
+    const now = performance.now();
+    const total = Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy);
+    if (total >= 10) gesture.moved = true;
+    if (state.mode === 'room' && cam.k >= 1 && (orbit.dragging || total >= 8)) {
+      if (!orbit.dragging) {
+        orbit.dragging = true;
+        hideHints();
+        $('tip').classList.remove('on');
+        gl.style.cursor = 'grabbing';
+        gesture.lx = e.clientX; gesture.ly = e.clientY; gesture.lt = now;
+        return;
+      }
+      const dx = e.clientX - gesture.lx, dy = e.clientY - gesture.ly;
+      const dtMove = Math.max(0.004, (now - gesture.lt) / 1000);
+      const sx = 2.6 / Math.min(innerWidth, 900), sy = 1.6 / Math.min(innerHeight, 800);
+      const dyaw = dx * sx, dpitch = dy * sy;
+      orbit.yaw = wrapYaw(orbit.yaw + dyaw);
+      orbit.pitch = Math.max(-0.35, Math.min(0.35, orbit.pitch + dpitch));
+      orbit.vy = Math.max(-8, Math.min(8, orbit.vy * 0.45 + (dyaw / dtMove) * 0.55));
+      orbit.vp = Math.max(-4, Math.min(4, orbit.vp * 0.45 + (dpitch / dtMove) * 0.55));
+    }
+    gesture.lx = e.clientX; gesture.ly = e.clientY; gesture.lt = now;
+  });
+  function onPointerEnd(e) {
+    const had = pointers.delete(e.pointerId);
+    try { gl.releasePointerCapture(e.pointerId); } catch {}
+    if (pointers.size < 2) pinchDist = 0;
+    if (!had && (!gesture || gesture.id !== e.pointerId)) return;
+    if (e.type === 'pointercancel') {
+      orbit.dragging = false; orbit.vy = 0; orbit.vp = 0;
+      if (pointers.size === 0) gesture = null;
+      return;
+    }
+    if (gesture && gesture.id === e.pointerId) {
+      const dx = e.clientX - gesture.sx, dy = e.clientY - gesture.sy;
+      const distMoved = Math.hypot(dx, dy);
+      const wasDrag = gesture.moved || distMoved >= 10;
+      const wasPinch = gesture.pinched;
+      const pType = gesture.type || e.pointerType;
+      const sinceMove = performance.now() - gesture.lt;
+      if (orbit.dragging) {
+        orbit.dragging = false;
+        gl.style.cursor = state.mode === 'room' ? 'grab' : 'default';
+        if (sinceMove > 90 || CALM) { orbit.vy = 0; orbit.vp = 0; }
+      }
+      if (pointers.size === 0) gesture = null;
+      if (wasPinch) return;
+      if (!wasDrag) {
+        handleTap(e.clientX, e.clientY, pType);
+      } else if (state.mode === 'close') {
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepStation(dx < 0 ? 1 : -1);
+        } else if (dy > 75 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+          goView('wide');
+        }
+      }
+    }
+  }
+  gl.addEventListener('pointerup', onPointerEnd);
+  gl.addEventListener('pointercancel', onPointerEnd);
   gl.addEventListener('wheel', e => { e.preventDefault(); if (state.mode !== 'os') cam.dolly = Math.max(-0.25, Math.min(0.55, cam.dolly - e.deltaY * 0.0012)); }, { passive: false });
+  $('capPrev').addEventListener('click', () => { $('capPrev').blur(); stepStation(-1); });
+  $('capNext').addEventListener('click', () => { $('capNext').blur(); stepStation(1); });
   const oc = os.canvas, map = e => { const r = oc.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * OSW, (e.clientY - r.top) / r.height * OSH]; };
   oc.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -450,6 +816,7 @@ function bindInput(deckAction) {
     if ($('menu').classList.contains('on')) return;
     if (e.target.closest?.('a, button') && !/^[1-9]$/.test(e.key)) return;
     if (state.mode === 'os') { if (os.key(e, true) || e.key === ' ' || e.key.startsWith('Arrow') || e.key === 'Backspace' || e.key === 'F5' || e.key === "'" || e.key === '/') e.preventDefault(); return; }
+    if (state.mode === 'close' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepStation(e.key === 'ArrowRight' ? 1 : -1); return; }
     if (e.key === 'Enter') enterOS();
     const vk = { 1: 'wide', 2: 'desk', 3: 'printer', 4: 'board', 5: 'shelf', 6: 'disks', 7: 'post', 8: 'window', 9: 'decks' }[e.key]; if (vk) goView(vk);
   });
@@ -475,6 +842,7 @@ function frame(now) {
   if (state.powerT >= 0) state.power = Math.min(1, (t - state.powerT) / 1.7); if (state.mode === 'os') state.power = 1;
   U.uOn.value = state.power; U.uWob.value = state.power < 1 ? Math.max(0, 1 - state.power) * Math.exp(-Math.max(0, state.power - 0.3) * 5) : 0;
   if (FROZEN == null) { os.update(dt, t); printer.update(dt); }
+  for (const w of wallMods) w.update?.(t, dt);
   if (state.mode === 'os' && portrait.matches) syncPocket();
   if (os.on && !Q.has('dbgnoscr')) U.tScreen.value.needsUpdate = true;
   U.uFeed.value = printer.feed;
@@ -494,22 +862,38 @@ function frame(now) {
   // camera
   if (cam.k < 1 && cam.to) { cam.k = FROZEN != null ? 1 : Math.min(1, cam.k + dt / cam.dur); const k = ease(cam.k); cam.pos.lerpVectors(cam.from.pos, cam.to.pos, k); cam.tgt.lerpVectors(cam.from.tgt, cam.to.tgt, k); cam.fov = cam.from.fov + (cam.to.fov - cam.from.fov) * k;
     if (cam.k >= 1 && cam.cb) { const cb = cam.cb; cam.cb = null; cb(); } }
+  if (state.mode === 'room' && cam.k >= 1 && !orbit.dragging && FROZEN == null && !CALM && (Math.abs(orbit.vy) > 0.001 || Math.abs(orbit.vp) > 0.001)) {
+    orbit.yaw = wrapYaw(orbit.yaw + orbit.vy * dt);
+    orbit.pitch = Math.max(-0.35, Math.min(0.35, orbit.pitch + orbit.vp * dt));
+    const damp = Math.exp(-5.5 * dt);
+    orbit.vy *= damp; orbit.vp *= damp;
+    if (Math.abs(orbit.vy) < 0.002) orbit.vy = 0;
+    if (Math.abs(orbit.vp) < 0.002) orbit.vp = 0;
+  }
   const inOS = state.mode === 'os', flying = state.mode === 'flyin';
   const flatGoal = inOS ? 1 : flying ? Math.max(0, (cam.k - 0.45) / 0.55) : 0; U.uFlat.value += (flatGoal - U.uFlat.value) * (FROZEN != null || inOS ? 1 : 0.25); if (!inOS && !flying && cam.k >= 1) U.uFlat.value *= 0.9;
-  const amp = inOS || flying ? 0 : (state.mode === 'close' ? 0.02 : 0.055) * (PHONE() || CALM ? 0 : 1);
+  const amp = inOS || flying || orbit.dragging ? 0 : (state.mode === 'close' ? 0.02 : 0.055) * (PHONE() || CALM ? 0 : 1);
   const tx = cam.px * amp + Math.sin(t * 0.21) * 0.012 * (amp > 0 ? 1 : 0), ty = -cam.py * amp * 0.6 + Math.sin(t * 0.17 + 1) * 0.006 * (amp > 0 ? 1 : 0);
   const pl = FROZEN != null ? 1 : 0.06; cam.par.x += (tx - cam.par.x) * pl; cam.par.y += (ty - cam.par.y) * pl; const push = state.view === 'printer' && state.mode === 'close' && printer.busy ? 0.16 : 0; cam.par.z += ((inOS || flying ? 0 : cam.dolly + push) - cam.par.z) * (push ? pl * 0.12 : pl);
-  fwd.subVectors(cam.tgt, cam.pos).normalize(); right.crossVectors(fwd, camera.up).normalize(); up.crossVectors(right, fwd);
-  camera.position.copy(cam.pos).addScaledVector(right, cam.par.x).addScaledVector(up, cam.par.y).addScaledVector(fwd, cam.par.z);
-  camera.fov = cam.fov * (innerWidth / innerHeight < 1.2 && !inOS && !flying ? 1.0 : 1); camera.lookAt(cam.tgt.clone().addScaledVector(right, cam.par.x * 0.35).addScaledVector(up, cam.par.y * 0.35)); 
+  if (state.mode === 'room' && cam.k >= 1) applyRoomOrbit(cam.pos, cam.tgt, _roomPos, _roomTgt);
+  else { _roomPos.copy(cam.pos); _roomTgt.copy(cam.tgt); }
+  fwd.subVectors(_roomTgt, _roomPos).normalize(); right.crossVectors(fwd, camera.up).normalize(); up.crossVectors(right, fwd);
+  camera.position.copy(_roomPos).addScaledVector(right, cam.par.x).addScaledVector(up, cam.par.y).addScaledVector(fwd, cam.par.z);
+  if (state.mode === 'room') {
+    camera.position.x = Math.max(-1.42, Math.min(1.42, camera.position.x));
+    camera.position.y = Math.max(0.35, Math.min(2.20, camera.position.y));
+    camera.position.z = Math.max(-1.42, Math.min(1.56, camera.position.z));
+  }
+  camera.fov = cam.fov * (innerWidth / innerHeight < 1.2 && !inOS && !flying ? 1.0 : 1); camera.lookAt(_roomTgt.clone().addScaledVector(right, cam.par.x * 0.35).addScaledVector(up, cam.par.y * 0.35));
   // In a close-up, lift the picture so the caption and its links sit underneath
   const closeLift = state.view === 'decks' ? .025 : PHONE() ? .12 : .09;
   lift += ((state.mode === 'close' ? closeLift : 0) - lift) * (FROZEN != null || CALM ? 1 : Math.min(1, dt * 3));
   if (lift > 0.001) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * lift, innerWidth, innerHeight); else camera.clearViewOffset();
   camera.updateProjectionMatrix();
+  if (hintsTimer != null) positionHints();
   U.uCam.value.copy(camera.position);
   halo.material.uniforms.uK.value = 1 - U.uFlat.value;
-  const EXP = { printer: 1.7, board: 1.9, shelf: 1.75, window: 1.7, post: 1.7, disks: 1.6 }; const eg = state.mode === 'room' || state.mode === 'flyin' || inOS ? 1.55 : (EXP[state.view] || 1.55);
+  const EXP = { printer: 1.7, board: 1.9, shelf: 1.75, window: 1.7, post: 1.7, disks: 1.6, walls: 1.65, arcade: 1.6, mapwall: 1.65, reel: 1.65 }; const eg = state.mode === 'room' || state.mode === 'flyin' || inOS ? 1.55 : (EXP[state.view] || 1.55);
   post.m.uniforms.uExp.value += (eg - post.m.uniforms.uExp.value) * (FROZEN != null ? 1 : Math.min(1, dt * 1.5));
   dust.material.uniforms.uFade.value = 1 - Math.min(1, U.uFlat.value * 3 + (flying ? 0.7 : 0));
   if (Q.has('dbgnopost')) renderer.render(scene, camera); else if (!(inOS && FROZEN == null && U.uFlat.value > 0.999)) post.render();
