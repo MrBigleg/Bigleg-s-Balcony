@@ -10,13 +10,15 @@ No build step. Run it with `cd site && python3 -m http.server`, then open http:/
 
 Choose **Artwork** or press **9** to visit the 1210s. Tap a sleeve or choose **Browse sleeves** to open the gallery. Use the arrows to move between covers. For a direct preview, open [the decks](http://localhost:8000/?view=decks) or [the computer](http://localhost:8000/?os=1). The phone layout keeps the computer upright and shows one program at a time in portrait.
 
+The pink TV above the decks opens Danceoff. Its screen, the corkboard and the computer use a still captured in the Danceoff repository at Junk Records. The TV adds no audio. Turn a phone sideways for the wider room view.
+
 ## Add, change or remove a site
 
 Edit the list in `site/index.html`. That's the only place. The computer, corkboard, objects, printer and "All the sites" menu all read it, and it's what search engines and devices without 3D see. The comment above the list explains each setting.
 
 - The first six sites get a poster on the corkboard, in list order. The computer pages through any number.
 - A site with a link is open. For "coming soon", put its name in `<b>` instead of `<a href>`.
-- Objects that can hold links: `board`, `disks`, `post`, `printer`, `shelf`, `window`.
+- Objects that can hold links include `board`, `decks`, `disks`, `post`, `printer`, `shelf` and `window`. The first site assigned to `decks` supplies the TV image and link.
 
 ## Where things are
 
@@ -26,7 +28,8 @@ Edit the list in `site/index.html`. That's the only place. The computer, corkboa
 | `site/src/main.js` | The 3D room, camera and clicking. Captions are in `CAPTIONS` |
 | `site/src/os.js` | The computer and its programs. `apps.sites` is the list |
 | `site/src/pocket.js` | Portrait program buttons and site directory |
-| `site/src/decks.js`, `site/src/sleeves.js` | Turntables, mixer and sleeve illustrations |
+| `site/src/decks.js`, `site/src/sleeves.js` | Record console, mixer and sleeve illustrations |
+| `site/src/turntables.js`, `site/src/gear.js`, `site/src/television.js` | 1210s, fan, headphones and the clickable TV |
 | `site/src/decals.js` | Every poster, label and book spine |
 | `site/baked/` | The room's shapes and lighting |
 | `redirect/` | Sends biglegsbalcony.com and the www addresses to biglegsbalcony.art |
@@ -54,6 +57,8 @@ Useful addresses: `?view=board` starts at an object, `?os=1` starts on the compu
 When a site opens, moves or changes object, update `docs/ECOSYSTEM.md` too.
 
 ## Credits
+
+The TV cabinet in `site/models/televisionVintage.glb` comes from [Kenney's Furniture Kit](https://kenney.nl/assets/furniture-kit) (CC0). The pink finish, controls, aerial, feet and display are applied in the room. The 1210-style turntables, mixer, fan and headphones are built directly in Three.js. The picture on the TV is a [Bigleg's Danceoff](https://github.com/MrBigleg/biglegs-danceoff) gameplay frame from the shop stage.
 
 Built by Craig Burton and the team at [CTB Digital Marketing](https://ctbmarketing.com), the consultancy behind [Rank-in-Maps](https://www.rank-in-maps.com/).
 

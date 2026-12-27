@@ -1,24 +1,18 @@
 import * as THREE from '../lib/three.module.js';
-import { mergeGeometries } from '../lib/addons/utils/BufferGeometryUtils.js';
+import { addFan, addPhones, partsBatch } from './gear.js';
+import { addTurntables } from './turntables.js';
+import { addTelevision } from './television.js';
 import { makeSleeves } from './sleeves.js';
 
 // The console runs along the left wall, with local +Z facing the chair.
 // Bake the small static parts into one mesh to keep the draw count low on phones.
-export function addDecks(scene) {
+export function addDecks(scene, loader, posters) {
   const console = new THREE.Group();
   console.position.set(-1.20, 0.73, -0.7);
   console.rotation.y = Math.PI / 2;
   scene.add(console);
-  const parts = [];
+  const {add: part, mesh} = partsBatch();
   const black = 0x15141a, slate = 0x37383f, metal = 0xb8b4ab, amber = 0xff8724;
-  function part(geo, x, y, z, tint) {
-    geo.translate(x, y, z);
-    const colour = new THREE.Color(tint);
-    const colors = new Float32Array(geo.attributes.position.count * 3);
-    for (let i = 0; i < colors.length; i += 3) colour.toArray(colors, i);
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    parts.push(geo);
-  }
   const box = (x,y,z,w,h,d,c) => part(new THREE.BoxGeometry(w,h,d),x,y,z,c);
   const drum = (x,y,z,r,h,c,n = 24) => part(new THREE.CylinderGeometry(r,r,h,n),x,y,z,c);
 
@@ -32,7 +26,7 @@ export function addDecks(scene) {
     box(0.53 - i * .012,-.158,.216,.011,.19,.008,[0x542928,0x15121b,0x907763,0x192339,0x442d27][i * 13 % 5]);
   }
 
-  // A radial glint, groove bands, strobe dots and a centre label on each platter.
+  // A radial glint, groove bands and a centre label on each platter.
   function vinyl(label) {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 512;
@@ -58,54 +52,39 @@ export function addDecks(scene) {
     return mesh;
   }
 
-  for (const x of [-0.358,0.358]) {
-    box(x,.022,.051,.448,.042,.342,black);
-    box(x,.058,.051,.452,.033,.346,slate);
-    box(x,.044,.225,.45,.004,.002,0x716e68);
-    const cx = x - .043;
-    drum(cx,.085,.05,.166,.021,metal,80);
-    drum(cx,.091,.05,.167,.008,black,80);
-    for (let i = 0; i < 84; i++) {
-      const t = i * Math.PI / 42;
-      drum(cx + .165 * Math.sin(t),.09,.05 + .165 * Math.cos(t),.002,.005,metal,6);
-    }
-    drum(cx,.099,.05,.158,.008,black,80);
-    picture(new THREE.CircleGeometry(.153,80),vinyl(x < 0 ? '#ff8136' : '#30d1c6'),cx,.104,.05,-Math.PI/2,.46);
-    drum(cx,.109,.05,.004,.014,metal);
-    // Power, start, speed switches and pitch fader.
-    drum(x-.197,.09,.144,.017,.03,black);
-    drum(x-.197,.106,.144,.015,.003,0xf52f12);
-    box(x-.192,.081,.19,.039,.012,.03,metal);
-    for (const dx of [-.145,-.12]) box(x+dx,.078,.2,.022,.007,.011,metal);
-    box(x+.199,.076,.116,.024,.003,.149,metal);
-    box(x+.199,.078,.116,.004,.002,.14,black);
-    box(x+.199,.085,.128,.032,.012,.012,black);
-    box(x+.199,.092,.128,.03,.002,.002,metal);
+  addTurntables(console, part, picture, vinyl);
 
-    // Gimbal, counterweight, curved tonearm and headshell.
-    drum(x+.158,.082,-.056,.056,.014,black);
-    drum(x+.158,.1,-.056,.034,.024,metal);
-    drum(x+.158,.119,-.056,.021,.027,slate);
-    drum(x+.169,.133,-.092,.014,.025,black);
-    const path = new THREE.CatmullRomCurve3([[.169,-.092],[.158,-.056],[.137,.039],[.136,.097],[.093,.142]].map(([dx,z]) => new THREE.Vector3(x+dx,.132,z)));
-    part(new THREE.TubeGeometry(path,18,.005,8,false),0,0,0,metal);
-    part(new THREE.BoxGeometry(.02,.017,.046).rotateY(-.76),x+.087,.123,.151,black);
-    box(x+.074,.11,.164,.015,.012,.012,amber);
+  // Extend the sill above the sleeves. Leave the plant and cup in place.
+  for (const [x,w] of [[-.473,.254],[.125,.403]]) {
+    box(x,.349,-.27,w,.021,.218,0x78492b);
+    for (const side of [-1,1]) box(x+side*(w/2-.035),.309,-.261,.025,.061,.17,0x482b1b);
   }
+  const at = (x,y,z) => (geometry,dx,dy,dz,tint) => part(geometry,x+dx,y+dy,z+dz,tint);
+  addFan(at(-.473,.36,-.246));
+  addPhones(at(-.47,-.023,.275));
+  const tv = addTelevision(console, loader, posters);
+
   // Two-channel mixer.
   box(0,.04,.05,.233,.079,.35,black);
+  box(0,.08,.05,.226,.002,.344,0x2e2d32);
   for (const side of [-1,1]) {
     const x = side * .068;
+    box(side*.111,.08,.05,.004,.005,.346,0x69666b);
     for (let i = 0; i < 4; i++) {
+      drum(x,.083,i*.046-.09,.018,.003,i===0?amber:metal);
       drum(x,.095,i*.046-.09,.015,.028,slate);
       box(x,.11,i*.046-.096,.003,.002,.011,metal);
     }
-    for (let i = 0; i < 12; i++) box(side*.009,.081,.04-i*.01,.012,.003,.006,i<8?0x53d585:amber);
-    box(x,.08,.113,.007,.002,.092,metal);
+    for (let i = 0; i < 12; i++) box(side*.009,.083,.04-i*.01,.012,.003,.006,i<8?0x53d585:i<10?amber:0xee3118);
+    for (let i = 0; i <= 10; i++) box(x-side*.013,.082,.068+i*.009,i%5===0?.013:.007,.001,.002,metal);
+    box(x,.082,.113,.007,.002,.092,black);
     box(x,.092,.11+side*.02,.044,.022,.017,slate);
+    box(x,.104,.11+side*.02,.042,.002,.003,metal);
+    box(x,.085,.185,.022,.007,.013,side===1?amber:metal);
   }
-  box(0,.08,.19,.139,.002,.006,metal);
+  box(0,.082,.19,.092,.002,.006,black);
   box(.02,.09,.19,.024,.02,.046,slate);
+  box(.02,.101,.19,.004,.002,.045,metal);
 
   const { covers, open } = makeSleeves();
   const faces = covers.map((cover, i) => {
@@ -113,8 +92,7 @@ export function addDecks(scene) {
     part(new THREE.BoxGeometry(.322,.322,.009).rotateX(-.1),x,.161,-.156,0x79543e);
     return picture(new THREE.PlaneGeometry(.319,.319),cover,x,.162,-.150,-.1,.17);
   });
-  const wood = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshPhongMaterial({ vertexColors:true, specular:0x161412, shininess:22 }));
-  console.add(wood);
+  console.add(mesh());
   // Framed 7-inch on the wall between the blinds and the books.
   const frame = new THREE.Group();
   frame.position.set(-1.20,1.46,-1.575);
@@ -136,7 +114,9 @@ export function addDecks(scene) {
   const key = new THREE.DirectionalLight(0xffd4a1,1.05);
   key.position.set(2,3,2);
   scene.add(key,new THREE.HemisphereLight(0xffeddd,0x77554e,.33));
-  return ray => {
+  return (ray, room) => {
+    if (tv && ray.intersectObject(tv.body).length) return tv.open;
+    if (room) return null;
     const hit = ray.intersectObjects(faces, false)[0];
     return hit ? () => open(faces.indexOf(hit.object)) : null;
   };
