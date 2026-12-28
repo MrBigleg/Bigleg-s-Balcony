@@ -30,6 +30,7 @@ flowchart LR
   home --> oldsite["Craig Burton, old site"]
   home --> blog["The blog"]
   home --> video["The videos"]
+  home --> coffee["Buy Me a Coffee"]
 
   home -.-> chrome["Rank-in-Maps for Chrome (soon)"]
   home -.-> walls["The Walls (GitHub)"]
@@ -51,8 +52,9 @@ flowchart LR
   list --> disks["Floppy disks: AI apps, plugins, HF LLMs, WebMCP, Titan, Arcade"]
   list --> shelf["Shelf: Bookshelf credentials (30 volumes),<br/>Danceoff, Awesome WebMCP, blog, videos"]
   list --> decks["Pink TV above the 1210s: Danceoff"]
+  list --> mug["Desk mug: Buy Me a Coffee"]
   list --> window["Window: Tower, OpenCities"]
-  list --> post["Post: The Walls, Rank-in-Maps, plugins, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site"]
+  list --> post["Post: The Walls, Rank-in-Maps, plugins, Visibility Scorecard,<br/>MapsBusinessFinder, CTB, Craig Burton old site, Buy Me a Coffee"]
   list --> walls["Right wall: Graffiti frames (The Walls), Whiteboard (Rank-in-Maps)"]
   list --> arcade["Back-right wall: 1983 Arcade Cabinet (The Arcade)"]
   list --> reel["Back wall left: Sony TC-755 Reel-to-Reel &amp; shelf (Danceoff, videos, blog)"]
@@ -89,6 +91,7 @@ Change the list and the whole room follows. The [README](../README.md) says how.
 | The blog | AI, Google Maps and local business | Open | [ctbmarketing.com/blog](https://www.ctbmarketing.com/blog) |
 | The videos | Demos and how-tos | Open | [YouTube](https://www.youtube.com/@CraigBurton-cTb) |
 | Credentials & badges | Verified Google Cloud, Credly, Accredible & g.dev badges (on the 3D bookshelf) | Open | [Credly](https://www.credly.com/users/craig-t-burton) · [Badges](https://www.credly.com/users/craig-t-burton/badges/credly) · [Skills](https://www.credly.com/users/craig-t-burton/skills) · [g.dev](https://g.dev/ctb-digital-marketing) · [Accredible](https://www.credential.net/profile/craig-terence-burton/wallet) |
+| Buy Me a Coffee | Keep the desk lamp on | Open | [buymeacoffee.com/craigtburton](https://buymeacoffee.com/craigtburton) |
 
 ## Next
 

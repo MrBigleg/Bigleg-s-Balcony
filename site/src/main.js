@@ -403,6 +403,7 @@ async function boot() {
     root.traverse(o => { if (!o.isMesh) return; const ge = o.geometry; ge.setAttribute('lmuv', ge.attributes.uv1 || ge.attributes.uv || new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count * 2), 2));
       if (!ge.attributes.uv) ge.setAttribute('uv', ge.attributes.lmuv);
       const name = o.material.name; o.material = roomMat(o.material, lm); mats[name] = o.material; o.frustumCulled = false; o.matrixAutoUpdate = false; if (g === 'decals' || g === 'items') decalMeshes.push(o);
+      if (g === 'items' && (name === 'ceramic' || name === 'tea')) mugMeshes.push(o);
       if (o.material.transparent) o.renderOrder = name === 'glass_crt' ? 5 : 2; });
     scene.add(root);
   });
@@ -601,7 +602,7 @@ function showHints() {
   hintsTimer = setTimeout(hideHints, 2600);
 }
 // Which poster is under the pointer: find the decal that was hit, then look its place up in the atlas
-const ray = new THREE.Raycaster(), rayAt = new THREE.Vector2(), decalMeshes = [];
+const ray = new THREE.Raycaster(), rayAt = new THREE.Vector2(), decalMeshes = [], mugMeshes = [];
 function posterAt(x, y) {
   if (state.view !== 'board' || state.mode !== 'close') return null;
   ray.setFromCamera(rayAt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
@@ -644,7 +645,14 @@ function bindInput(deckAction) {
     ray.setFromCamera(rayAt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
     return deckAction(ray, state.mode === 'room');
   }
-  function handleTap(x, y, pType) {
+  function mugAt(x, y) {
+  if (!mugMeshes.length) return null;
+  if (state.mode !== 'room' && !(state.mode === 'close' && (state.view === 'desk' || state.view === 'disks'))) return null;
+  ray.setFromCamera(rayAt.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), camera);
+  if (!ray.intersectObjects(mugMeshes, false).length) return null;
+  return SITES.find(s => s.name === 'Buy Me a Coffee') || null;
+}
+function handleTap(x, y, pType) {
     if (state.mode === 'flyin' || state.mode === 'os') return;
     const isTouch = pType === 'touch';
     const hs = hotAt(x, y, isTouch);
@@ -654,6 +662,7 @@ function bindInput(deckAction) {
     if (hs?.view === 'decks' && state.view === 'decks') { $('sleeves').showModal(); return; }
     if (bookAt(x, y)) { bookshelf.open(); return; }
     const pin = posterAt(x, y); if (pin) { go(pin); return; }
+    const mug = mugAt(x, y); if (mug) { hideHints(); go(mug); return; }
     if (hs && hs.name === 'screen') { enterOS(); return; }
     if (hs && hs.view !== state.view) { goView(hs.view); return; }
     if (state.mode === 'close') { goView('wide'); return; }
@@ -690,10 +699,11 @@ function bindInput(deckAction) {
     if (hover && hover.view === state.view) hover = null;
     const pin = posterAt(e.clientX, e.clientY);
     const book = bookAt(e.clientX, e.clientY);
-    gl.style.cursor = hover || (pin && pin.url) || book ? 'pointer' : (state.mode === 'room' ? 'grab' : 'default');
-    if ((hover || pin || book) && e.pointerType !== 'touch') {
+    const mug = mugAt(e.clientX, e.clientY);
+    gl.style.cursor = hover || (pin && pin.url) || book || mug ? 'pointer' : (state.mode === 'room' ? 'grab' : 'default');
+    if ((hover || pin || book || mug) && e.pointerType !== 'touch') {
       const one = hover ? sitesFor(hover.name) : [];
-      const text = book ? 'Always learning · See badges & credentials' : pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : '');
+      const text = book ? 'Always learning · See badges & credentials' : pin ? (pin.url ? 'Open ' + pin.name : pin.name + ', coming soon') : mug ? 'Buy Me a Coffee · Keep the desk lamp on' : (TIPS[hover.name] || hover.name) + (one.length === 1 ? ': ' + one[0].name : '');
       showTipAt(e.clientX, e.clientY, text);
     } else $('tip').classList.remove('on');
   });
